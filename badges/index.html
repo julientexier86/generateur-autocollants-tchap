@@ -107,16 +107,96 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
   .brand-mark { width: 54px; }
   .nav-inner button { flex: 1; font-size: .88rem; padding-inline: 3px; }
 }
+nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
+  align-items: center; min-height: 470px; padding: clamp(24px, 5vw, 68px);
+  border-radius: 25px; border: 1px solid #8b784a; color: #fff7e6;
+  background: radial-gradient(ellipse at 75% 38%, #416454 0, #24483c 39%, #153228 72%);
+}
+.hero h2 { font: 500 clamp(2.4rem, 5.2vw, 4.65rem)/.99 Georgia,serif; max-width: 11ch; }
+.hero p { color: #e5e9d9; max-width: 40ch; margin: 18px 0 25px; }
+.hero .primary { background: #eccc8b; border-color: #eccc8b; color: #283226; }
+.hero .primary:hover { background: #ffe4a3; color: #283226; }
+.hero .secondary { background: transparent; color: #fff7e6; border-color: #bfac81; }
+.hero .secondary:hover { background: #ffffff19; }
+.hero-display { position: relative; min-height: 350px; isolation: isolate; }
+.hero-display::before,.hero-display::after { content: ''; position: absolute; inset: 5% 11%; border: 1px solid #f1d29a43; border-radius: 50%; transform: rotate(-17deg); z-index: -1; }
+.hero-display::after { inset: 13% 5%; transform: rotate(20deg); }
+.hero-badge {
+  position: absolute; display: block; min-height: 0; border-radius: 50%; padding: 0;
+  border: 2px solid #d5bd85; background: #c09f63; cursor: pointer;
+  box-shadow: 0 5px 0 #755e40, 0 10px 24px #081e18a8;
+  transform: rotate(var(--angle,0deg)); transition: transform .24s ease, box-shadow .24s ease;
+}
+.hero-badge svg { display: block; width: 100%; height: auto; border-radius: 50%; }
+.hero-badge::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(140deg,#ffffff33,transparent 35%,transparent 68%,#00000022); }
+.hero-badge:hover,.hero-badge:focus-visible { z-index: 4; transform: perspective(580px) rotateY(-12deg) rotateX(7deg) rotate(var(--angle,0deg)) translateY(-7px); box-shadow: 2px 9px 0 #755e40, 0 16px 27px #081e18a8; }
+.hero-badge:nth-child(1) { width: 52%; left: 21%; top: 12%; --angle: -9deg; z-index: 3; }
+.hero-badge:nth-child(2) { width: 36%; left: 2%; top: 7%; --angle: -20deg; }
+.hero-badge:nth-child(3) { width: 40%; right: 0; bottom: 1%; --angle: 14deg; z-index: 2; }
+.workbench { grid-template-columns: minmax(300px,1.14fr) minmax(0,1fr); }
+.editor-panel { grid-column: 2; grid-row: 1; }
+.preview-panel { grid-column: 1; grid-row: 1; top: 76px; color: #fcf4df; background: #192b3e; border-color: #2b4056; }
+.preview-panel .hint { color: #d3ddd8; }
+.preview-panel .preview {
+  min-height: 300px; margin-top: 12px;
+  background: radial-gradient(ellipse at 50% 45%, #516781, #263d57 55%, #202e44 82%);
+  border: 1px solid #71839852;
+}
+.preview-panel .preview svg { width: min(96%,380px); filter: drop-shadow(0 13px 15px #101e2bb8); }
+.preview-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+.preview-switch button { background: transparent; border-color: #8292a3; color: #fcf4df; }
+.preview-switch button:hover { background: #324a65; }
+.preview-switch button[aria-pressed=true] { background: #eccc8b; border-color: #eccc8b; color: #233446; }
+.library-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.library-models { grid-column: 1 / -1; }
+.library-models > h2 { margin-bottom: 0; }
+.template-gallery-group {
+  --theme: #e8eee7; --theme-ink: #20302b; --theme-line: #bacabd;
+  border: 1px solid var(--theme-line); border-radius: 14px; padding-inline: 12px;
+  background: var(--theme); color: var(--theme-ink);
+}
+.template-gallery-group[data-group="ambassador-"],.template-gallery-group[data-group="reperes-"] { --theme: #f4e5ef; --theme-ink: #4b2845; --theme-line: #d4aac8; }
+.template-gallery-group[data-group="sixieme-"],.template-gallery-group[data-group="explorer-"] { --theme: #e5eef7; --theme-ink: #213c5c; --theme-line: #a8c0da; }
+.template-gallery-group[data-group="medias-"] { --theme: #eee8fb; --theme-ink: #3b305c; --theme-line: #c2b4df; }
+.template-gallery-group[data-group="culture-"] { --theme: #fae9e3; --theme-ink: #593723; --theme-line: #dab7a9; }
+.template-gallery-group[data-group="sport-"],.template-gallery-group[data-group="accueil-"] { --theme: #faf0d7; --theme-ink: #4d381c; --theme-line: #d9c494; }
+.template-gallery-group[data-group="durable-"] { --theme: #e0efe1; --theme-ink: #23452e; --theme-line: #adc8af; }
+.template-grid { grid-template-columns: repeat(auto-fill,minmax(135px,1fr)); }
+.template-card { border-color: var(--theme-line); }
+.template-card:hover:not(:disabled) { background: var(--white); box-shadow: 0 3px 8px #2b29232a; }
+.template-card svg { transition: transform .2s ease; }
+.template-card:hover svg,.template-card:focus-visible svg { transform: translateY(-2px) rotate(-5deg); }
+.template-card[data-motion="compass"]:hover svg,.template-card[data-motion="compass"]:focus-visible svg { animation: compass-settle .52s ease-out both; }
+.template-card[data-motion="radio"]:hover svg,.template-card[data-motion="radio"]:focus-visible svg { animation: radio-pulse .62s ease-out both; }
+@keyframes compass-settle { 40% { transform: rotate(19deg); } 75% { transform: rotate(-7deg); } }
+@keyframes radio-pulse { 36% { transform: scale(1.09); filter: drop-shadow(0 0 8px #7562aa88); } }
+.badge-flight { position: fixed; z-index: 20; pointer-events: none; margin: 0; filter: drop-shadow(0 5px 7px #0005); }
+@media (max-width: 770px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-display { width: min(100%,440px); min-height: 0; aspect-ratio: 1.35; margin: 12px auto 0; }
+  .workbench,.library-grid { grid-template-columns: 1fr; }
+  .preview-panel { grid-column: 1; grid-row: 1; }
+  .editor-panel { grid-column: 1; grid-row: 2; }
+  .preview-panel .preview { min-height: 145px; }
+  .preview-panel .preview svg { width: min(230px,100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-badge,.template-card svg { animation: none !important; transition: none; }
+}
+
 @page { size: A4 portrait; margin: 0; }
 @media print {
   body { margin: 0; background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  header,nav,main { display: none !important; }
+  header,nav,main,.badge-flight { display: none !important; }
   #print { display: block !important; width: auto; margin: 0; }
   .sheet { width: 210mm; height: 297mm; margin: 0; box-shadow: none; break-inside: avoid; }
   .sheet + .sheet { break-before: page; }
 }
 </style></head>
-<body data-workspace="create">
+<body data-workspace="home">
 <header><div class="shell brand"><svg class="brand-mark" width="92" height="92" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
   <circle cx="48" cy="48" r="44" fill="#173c33" stroke="#e6c885" stroke-width="1.25"/>
   <circle cx="48" cy="48" r="39.5" fill="none" stroke="#cca964" stroke-width=".55"/>
@@ -130,13 +210,20 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
   </g>
 </svg><div><h1>Atelier badges</h1><p>Composez vos badges et imprimez leurs disques de découpe sur A4.</p></div></div></header>
 <nav aria-label="Espaces de l’atelier"><div class="shell nav-inner" id="workspaces">
-<button type="button" data-workspace="create" aria-controls="workspace-create" aria-current="page">Créer</button>
+<button type="button" data-workspace="home" aria-controls="workspace-home" aria-current="page">Accueil</button>
+<button type="button" data-workspace="create" aria-controls="workspace-create">Créer</button>
 <button type="button" data-workspace="library" aria-controls="workspace-library">Réutiliser</button>
 <button type="button" data-workspace="print" aria-controls="workspace-print">Imprimer <span id="navCount" class="nav-count" hidden></span></button>
 </div></nav>
 <main class="shell">
 <p id="status" role="status"></p>
-<div id="workspace-create" class="workbench">
+<section id="workspace-home" class="hero" aria-labelledby="heroTitle">
+<div><h2 id="heroTitle">Les badges du collège</h2>
+<p>Choisis un modèle ou compose ton badge, puis prépare une planche A4 à imprimer.</p>
+<div class="row"><button type="button" class="primary" id="startBadge">Créer un badge</button><button type="button" class="secondary" id="browseBadges">Explorer les modèles</button></div></div>
+<div class="hero-display" id="heroBadges" aria-label="Modèles à découvrir"></div>
+</section>
+<div id="workspace-create" class="workbench" hidden>
 <section class="panel editor-panel"><h2>Composer le badge</h2>
 <form id="editor" class="stack">
 <div class="row"><label>Badge fini<select id="format"><option value="25">Ø 25 mm</option><option value="32" selected>Ø 32 mm</option><option value="58">Ø 58 mm</option><option value="custom">Format libre</option></select></label>
@@ -203,15 +290,20 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
 <div class="row editor-actions"><label>Exemplaires<input type="number" id="qty" min="1" max="100" value="8" required></label><button class="primary" id="add">Ajouter à la planche</button><button type="button" id="cancel" hidden>Annuler la modification</button></div>
 
 </form></section>
-<section class="panel preview-panel"><h2>Aperçu du badge</h2><div class="preview" id="preview" aria-describedby="imageHelp"></div>
+<section class="panel preview-panel"><h2>Aperçu du badge</h2>
+<div class="preview-switch" role="group" aria-label="Mode d’aperçu">
+<button type="button" id="showFinished" aria-pressed="true">Badge fini</button>
+<button type="button" id="showCut" aria-pressed="false">Disque à découper</button>
+</div>
+<div class="preview" id="preview" aria-describedby="imageHelp"></div>
 <p class="hint image-help" id="imageHelp">Déposez une image sur le badge ou utilisez « Importer une image ».</p>
-<p class="hint">Les pointillés délimitent la face finie et la zone conseillée pour le texte. Seul le trait de découpe extérieur est imprimé.</p>
+<p class="hint" id="previewGuides" hidden>Les pointillés indiquent la face finie et la zone conseillée pour le texte. Le cercle extérieur marque la découpe.</p>
 
 <div class="preview-tools"><button type="button" id="showSheet" disabled>Voir la planche A4</button></div>
 </section>
 </div>
 <div id="workspace-library" class="library-grid" hidden>
-<section class="panel stack"><h2>Modèles réutilisables</h2>
+<section class="panel stack library-models"><h2>Modèles réutilisables</h2>
 <details class="group" id="templateGallery"><summary>Voir les aperçus des badges</summary><div id="templatePreviews" class="stack"></div></details>
 <label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
 <div class="row"><button type="button" id="saveTemplate">Enregistrer</button><button type="button" id="exportTemplate">Exporter le modèle JSON</button></div>
@@ -2562,6 +2654,25 @@ $('workspaces').addEventListener('click',event=>{
   const button=event.target.closest('button[data-workspace]');
   if (button) showWorkspace(button.dataset.workspace);
 });
+$('startBadge').addEventListener('click',()=>{
+  showWorkspace('create');
+  $('format').focus();
+});
+$('browseBadges').addEventListener('click',()=>{
+  showWorkspace('library');
+  $('templateGallery').open=true;
+  $('templateGallery').querySelector('summary').focus();
+});
+let showCutPreview=false;
+for (const [id,cut] of [['showFinished',false],['showCut',true]]) {
+  $(id).addEventListener('click',()=>{
+    showCutPreview=cut;
+    $('showFinished').setAttribute('aria-pressed',String(!cut));
+    $('showCut').setAttribute('aria-pressed',String(cut));
+    $('previewGuides').hidden=!cut;
+    showBadge();
+  });
+}
 $('showSheet').addEventListener('click',()=>{
   showWorkspace('print');
   $('printBadges').focus();
@@ -2621,7 +2732,7 @@ function circularText(entry,id) {
   return `<g transform="rotate(${entry.ringAngle})"><path id="ring-${id}" d="M0 ${radius} A${radius} ${radius} 0 1 1 0 ${-radius} A${radius} ${radius} 0 1 1 0 ${radius}" fill="none"/>
     <text fill="${entry.fg}" font-family="system-ui,sans-serif" font-weight="750" font-size="${size}" text-anchor="middle" xml:space="preserve"><textPath href="#ring-${id}" startOffset="50%" ${spacing}>${esc(text)}</textPath></text></g>`;
 }
-function badge(entry,id,preview=false) {
+function badge(entry,id,preview=false,interactive=preview) {
   const {face,cut,bg,fg,title,subtitle} = entry;
   const scale = face / 100;
   const hasIcon = !!entry.icon && !entry.image;
@@ -2635,7 +2746,7 @@ function badge(entry,id,preview=false) {
   const iconCenterY = title || subtitle ? -16 : -1;
   function visual(key,id,asset,x,y,size) {
     if (!id) return '';
-    const hit=preview ? '<rect width="120" height="120" fill="transparent"/>' : '';
+    const hit=interactive ? '<rect width="120" height="120" fill="transparent"/>' : '';
     return `<g data-visual="${key}" transform="translate(${x-size/2} ${y-size/2}) scale(${size/120})">${hit}${iconMarkup(id,fg,asset)}</g>`;
   }
   return `<defs><clipPath id="${id}"><circle r="${cut/2}"/></clipPath></defs>
@@ -2664,13 +2775,15 @@ function showBadge() {
   $('centerSizeValue').value = `${entry.centerSize} %`;
   const valid = entry.face >= 10 && entry.cut >= entry.face && entry.cut <= 184;
   const safe = valid ? entry : {...entry,face:32,cut:44};
-  const span = safe.cut + 3;
+  const span = (showCutPreview ? safe.cut : safe.face) + 3;
   $('preview').classList.toggle('has-image',Boolean(image || icon || secondIcon));
   $('imageHelp').textContent = image || icon || secondIcon
     ? 'Faites glisser un visuel pour le repositionner. Vous pouvez aussi déposer un fichier image.'
     : 'Déposez une image sur le badge ou utilisez « Importer une image ».';
   $('resetImage').disabled = $('clearImage').disabled = !image;
-  $('preview').innerHTML = `<svg role="img" aria-label="Aperçu du badge" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(safe,'previewClip',true)}</svg>`;
+  const previewBadge=badge(safe,'previewClip',showCutPreview,true);
+  const design=showCutPreview ? previewBadge : `<defs><clipPath id="finishedFace"><circle r="${safe.face/2}"/></clipPath></defs><g clip-path="url(#finishedFace)">${previewBadge}</g>`;
+  $('preview').innerHTML = `<svg role="img" aria-label="${showCutPreview ? 'Disque à découper' : 'Badge fini'}" viewBox="${-span/2} ${-span/2} ${span} ${span}">${design}</svg>`;
   if ($('seriesText').value.trim()) previewSeries();
 }
 function paginate(entries, margin) {
@@ -2889,8 +3002,11 @@ $('editor').addEventListener('submit',event=>{
   const total=queue.reduce((sum,item,index)=>sum+(index===editing ? 0 : item.qty),0)+entry.qty;
   if (total>300) { $('status').textContent='La planche accepte jusqu’à 300 badges.'; return; }
   if (editing<0) queue.push(entry); else queue[editing]=entry;
+  const isNew=editing<0;
   endEdit(); renderQueue();
+  if (isNew) animateBadgeAdded(entry);
   $('status').textContent='Planche mise à jour.';
+
 });
 $('queue').addEventListener('click',event=>{
   const button=event.target.closest('button');
@@ -3005,6 +3121,54 @@ function selectedTemplate() {
   const group=providedTemplateGroups.find(([,prefix])=>value.startsWith(prefix));
   return group?.[2][Number(value.slice(group[1].length))];
 }
+function badgeThumbnail(entry,id) {
+  const diameter=entry.face;
+  const half=diameter/2;
+  return `<svg aria-hidden="true" viewBox="${-half} ${-half} ${diameter} ${diameter}"><defs><clipPath id="${id}-face"><circle r="${half}"/></clipPath></defs><g clip-path="url(#${id}-face)">${badge(entry,id)}</g></svg>`;
+}
+function openGalleryTemplate(value) {
+  $('templateList').value=value;
+  syncTemplateActions();
+  openSelectedTemplate();
+}
+function renderHeroBadges() {
+  for (const [index,name] of ['Première visite · Futur élève de 6e','Parle-moi','Webradio · En ondes'].entries()) {
+    const group=providedTemplateGroups.find(([, ,items])=>items.some(item=>item.name===name));
+    if (!group) continue;
+    const [,prefix,items]=group;
+    const modelIndex=items.findIndex(item=>item.name===name);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='hero-badge';
+    button.setAttribute('aria-label','Ouvrir « '+name+' »');
+    button.innerHTML=badgeThumbnail(items[modelIndex].badge,'hero-'+index);
+    button.addEventListener('click',()=>openGalleryTemplate(prefix+modelIndex));
+    $('heroBadges').append(button);
+  }
+}
+let animationId=0;
+function animateBadgeAdded(entry) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+  const from=$('preview').getBoundingClientRect();
+  const to=$('navCount').getBoundingClientRect();
+  const unit=64;
+  const startX=from.left+from.width/2-unit/2;
+  const startY=Math.max(95,Math.min(innerHeight-75,from.top+from.height/2-unit/2));
+  if (!to.width) return;
+  const particle=document.createElement('div');
+  particle.className='badge-flight';
+  particle.setAttribute('aria-hidden','true');
+  Object.assign(particle.style,{left:startX+'px',top:startY+'px',width:unit+'px'});
+  particle.innerHTML=badgeThumbnail(entry,'flight-'+animationId++);
+  document.body.append(particle);
+  const dx=to.left+to.width/2-startX-unit/2;
+  const dy=to.top+to.height/2-startY-unit/2;
+  const flight=particle.animate([
+    {transform:'translate(0,0) scale(1)',opacity:1},
+    {transform:`translate(${dx}px,${dy}px) scale(.25)`,opacity:.45}
+  ],{duration:420,easing:'cubic-bezier(.27,.75,.32,1)'});
+  flight.finished.then(()=>particle.remove(),()=>particle.remove());
+}
 function renderTemplateGallery() {
   const panel=$('templatePreviews');
   const opened=new Set(Array.from(panel.querySelectorAll('details[open]'),element=>element.dataset.group));
@@ -3023,18 +3187,15 @@ function renderTemplateGallery() {
       button.type='button';
       button.className='template-card';
       button.setAttribute('aria-label','Ouvrir « '+template.name+' »');
-      const span=template.badge.cut+2;
-      button.innerHTML=`<svg aria-hidden="true" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(template.badge,'gallery-'+(prefix || 'personal-')+index)}</svg>`;
+      if (template.name==='Mission exploration') button.dataset.motion='compass';
+      if (template.name==='Webradio · En ondes') button.dataset.motion='radio';
+      button.innerHTML=badgeThumbnail(template.badge,'gallery-'+(prefix || 'personal-')+index);
       const name=document.createElement('span');
       name.textContent=template.name;
       const size=document.createElement('small');
       size.textContent=`Ø ${template.badge.face} mm`;
       button.append(name,size);
-      button.addEventListener('click',()=>{
-        $('templateList').value=prefix+index;
-        syncTemplateActions();
-        openSelectedTemplate();
-      });
+      button.addEventListener('click',()=>openGalleryTemplate(prefix+index));
       row.append(button);
       list.append(row);
     }
@@ -3224,6 +3385,7 @@ $('addSeries').addEventListener('click',()=>{
 });
 
 refreshTemplates();
+renderHeroBadges();
 $('cut').value=machine.cuts[$('format').value] ?? presets[$('format').value];
 syncFormat(); drawIcons(); showBadge(); renderQueue();
 </script></body></html>
