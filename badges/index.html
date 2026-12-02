@@ -58,15 +58,42 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 </div>
 <div class="row"><label>Fond<input type="color" id="bg" value="#08635a"></label><label>Texte et pictogramme<input type="color" id="fg" value="#ffffff"></label></div>
 <details open><summary>Pictogrammes Tchap</summary>
-<div class="row"><label>Collection<select id="category"><option value="">Toutes</option><option value="favorites">Favoris</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
+<div class="row"><label>Collection<select id="category"><option value="">Toutes</option><option value="favorites">Favoris</option><option value="personal">Mes pictogrammes</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
+<label>Placer sur<select id="iconTarget"><option value="main">Visuel principal</option><option value="second">Second visuel</option></select></label>
 <div id="icons"></div><button type="button" id="toggleFavorite">Ajouter aux favoris</button><p class="hint" id="iconEmpty" hidden>Aucun pictogramme trouvé.</p></details>
 <details id="imageOptions"><summary>Importer une image</summary>
 <label>Image (PNG, JPEG ou WebP)<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
 <label>Cadrage<select id="imageMode"><option value="cover">Plein cercle</option><option value="contain">Logo entier</option></select></label>
 <div class="row"><label>Agrandissement<input type="range" id="zoom" min="1" max="4" step=".05" value="1"></label><label>Position horizontale<input type="range" id="x" min="-50" max="50" value="0"></label><label>Position verticale<input type="range" id="y" min="-50" max="50" value="0"></label></div>
 <button type="button" id="resetImage">Recentrer</button> <button type="button" id="clearImage">Retirer l’image</button></details>
+<details id="visualOptions"><summary>Position et taille des deux visuels</summary>
+<p class="hint">Choisissez le visuel à placer dans le catalogue. Déplacez-le dans l’aperçu et utilisez Maj + molette pour l’agrandir ou le réduire. Les curseurs permettent un réglage au clavier.</p>
+<div id="mainIconSettings">
+<strong>Pictogramme principal</strong>
+<div class="row"><label>Taille principale<input type="range" id="mainSize" min="8" max="90" value="36"></label>
+<label>Horizontal principal<input type="range" id="mainX" min="-50" max="50" value="0"></label>
+<label>Vertical principal<input type="range" id="mainY" min="-50" max="50" value="0"></label></div>
+</div>
+<div id="secondIconSettings" hidden>
+<strong>Second visuel</strong>
+<div class="row"><label>Taille secondaire<input type="range" id="secondSize" min="8" max="90" value="20"></label>
+<label>Horizontal secondaire<input type="range" id="secondX" min="-50" max="50" value="22"></label>
+<label>Vertical secondaire<input type="range" id="secondY" min="-50" max="50" value="23"></label></div>
+<button type="button" id="clearSecond">Retirer le second visuel</button>
+</div></details>
 <div class="row"><label>Exemplaires<input type="number" id="qty" min="1" max="100" value="8" required></label><button class="primary" id="add">Ajouter à la planche</button><button type="button" id="cancel" hidden>Annuler la modification</button></div>
 </form>
+<details class="features"><summary>Importer un pictogramme dans le catalogue</summary>
+<form class="stack" id="assetForm">
+<label>Fichier SVG ou PNG<input type="file" id="assetFile" accept=".svg,.png,image/svg+xml,image/png" required></label>
+<label>Nom du pictogramme<input id="assetName" maxlength="60" required></label>
+<label>Mots-clés<input id="assetKeywords" maxlength="160" placeholder="Escalade, AS, collège"></label>
+<label><input id="assetMono" type="checkbox"> Appliquer la couleur du texte aux formes SVG</label>
+<p class="hint">Les SVG à base de formes sont conservés en vectoriel. Exportez les logos complexes en PNG transparent.</p>
+<button type="submit" id="saveAsset">Ajouter à mes pictogrammes</button>
+<p id="assetStatus" role="status"></p>
+</form>
+</details>
 <details class="features"><summary>Modèles réutilisables</summary>
 <label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
 <div class="row"><button type="button" id="saveTemplate">Enregistrer</button><button type="button" id="exportTemplate">Exporter le modèle JSON</button></div>
@@ -646,9 +673,122 @@ ICON_OPTIONS.push({
   category: "Humour"
 });
 
+const svgNamespace='http://www.w3.org/2000/svg';
+const svgElements=new Set('g path circle ellipse rect line polyline polygon'.split(' '));
+const svgAttributes=new Set('d points x y x1 y1 x2 y2 cx cy r rx ry width height transform fill stroke stroke-width stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray stroke-dashoffset fill-rule clip-rule opacity fill-opacity stroke-opacity'.split(' '));
+function cleanSvg(source) {
+  if (typeof source!=='string' || source.length>200000 || /<!DOCTYPE|<!ENTITY/i.test(source)) return '';
+  const src=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
+  if (src.localName!=='svg' || (src.namespaceURI && src.namespaceURI!==svgNamespace)) return '';
+  const doc=document.implementation.createDocument(svgNamespace,'svg');
+  const root=doc.documentElement;
+  const dimension=key=>Number((src.getAttribute(key)||'').trim().replace(/px$/,''));
+  const box=src.hasAttribute('viewBox')
+    ? src.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number)
+    : [0,0,dimension('width'),dimension('height')];
+  if (box.length!==4 || !box.every(Number.isFinite) || box[2]<=0 || box[3]<=0) return '';
+  root.setAttribute('viewBox',box.join(' '));
+  function attributes(from,to) {
+    for (const {name,value} of from.attributes) {
+      if (!svgAttributes.has(name) || /url\s*\(|[\\;<>"']/i.test(value)) continue;
+      to.setAttribute(name,value);
+    }
+  }
+  attributes(src,root);
+  root.removeAttribute('width');
+  root.removeAttribute('height');
+  let shapes=0;
+  function copy(parent,output,depth) {
+    if (depth>24) return;
+    for (const child of parent.children) {
+      if (!svgElements.has(child.localName)) continue;
+      const element=doc.createElementNS(svgNamespace,child.localName);
+      attributes(child,element);
+      output.append(element);
+      if (child.localName==='g') copy(child,element,depth+1);
+      else shapes++;
+    }
+  }
+  copy(src,root,0);
+  return shapes ? new XMLSerializer().serializeToString(root) : '';
+}
+function normalizeAsset(value) {
+  if (!value || typeof value.id!=='string' || !/^perso-[a-z0-9-]{10,60}$/.test(value.id) ||
+      typeof value.label!=='string' || !value.label.trim() || value.label.length>60 ||
+      typeof value.keywords!=='string' || value.keywords.length>160 || typeof value.data!=='string') return null;
+  let data='';
+  if (value.kind==='svg') data=cleanSvg(value.data);
+  if (value.kind==='png' && value.data.length<=2000000 && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value.data)) data=value.data;
+  return data ? {id:value.id,label:value.label.trim(),keywords:value.keywords,kind:value.kind,data,mono:value.kind==='svg' && value.mono===true} : null;
+}
+function assetMarkup(asset,color) {
+  let href=asset.data;
+  if (asset.kind==='svg') {
+    const svg=asset.mono
+      ? asset.data.replace(/ (fill|stroke)="(?!none")[^"]*"/g,' $1="'+color+'"')
+        .replace(/^<svg\b([^>]*)>/,(_,attributes)=>'<svg'+attributes+( / fill="/.test(attributes) ? '' : ' fill="'+color+'"')+'>')
+      : asset.data;
+    href='data:image/svg+xml,'+encodeURIComponent(svg);
+  }
+  return `<image href="${href}" width="120" height="120" preserveAspectRatio="xMidYMid meet"/>`;
+}
+async function rasterize(file,max,format) {
+  const url=URL.createObjectURL(file);
+  try {
+    const source=new Image();
+    source.src=url;
+    await source.decode();
+    const canvas=document.createElement('canvas');
+    const ratio=Math.min(1,max/Math.max(source.width,source.height));
+    canvas.width=Math.max(1,Math.round(source.width*ratio));
+    canvas.height=Math.max(1,Math.round(source.height*ratio));
+    canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL(format,.94);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPersonalIcon(event) {
+  event.preventDefault();
+  const file=$('assetFile').files[0];
+  const label=$('assetName').value.trim();
+  if (!file || !label || file.size>10*1024*1024) {
+    $('assetStatus').textContent='Indiquez un nom et choisissez un fichier SVG ou PNG de 10 Mo maximum.';
+    return;
+  }
+  $('saveAsset').disabled=true;
+  try {
+    let kind,data;
+    if (file.type==='image/png' || (!file.type && /\.png$/i.test(file.name))) {
+      kind='png'; data=await rasterize(file,576,'image/png');
+    } else if (file.type==='image/svg+xml' || (!file.type && /\.svg$/i.test(file.name))) {
+      kind='svg'; data=await file.text();
+    }
+    const id='perso-'+crypto.randomUUID();
+    const asset=normalizeAsset({id,label,keywords:$('assetKeywords').value.trim(),kind,data,mono:$('assetMono').checked});
+    if (!asset) {
+      $('assetStatus').textContent='Ce fichier ne contient pas de formes SVG prises en charge ou dépasse la taille admise.';
+      return;
+    }
+    const next=[...personalIcons.values(),asset];
+    if (!writeLocal('personalIcons',next)) {
+      $('assetStatus').textContent='Le navigateur ne peut pas conserver ce pictogramme.';
+      return;
+    }
+    personalIcons.set(id,asset);
+    $('category').value='personal';
+    $('search').value='';
+    selectIcon(id);
+    $('assetForm').reset();
+    $('assetStatus').textContent='Pictogramme ajouté à « Mes pictogrammes ».';
+  } catch {
+    $('assetStatus').textContent='Impossible de lire ce pictogramme.';
+  } finally { $('saveAsset').disabled=false; }
+}
+
 const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
-const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize','ringMode','arcTop','arcBottom'];
+const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize','ringMode','arcTop','arcBottom','mainSize','mainX','mainY','secondSize','secondX','secondY'];
+const visualDefaults={mainSize:'36',mainX:'0',mainY:'0',secondSize:'20',secondX:'22',secondY:'23'};
+
 const queue = [];
 const pageWidth = 210;
 const pageHeight = 297;
@@ -665,44 +805,52 @@ if (Number.isInteger(storedMachine?.margin) && storedMachine.margin>=10 && store
 let sheetMargin=machine.margin;
 $('sheetMargin').value=sheetMargin;
 let templateJob=0;
+const storedIcons=readLocal('personalIcons',[]);
+const personalIcons=new Map((Array.isArray(storedIcons) ? storedIcons.map(normalizeAsset).filter(Boolean) : []).map(asset=>[asset.id,asset]));
 const savedTemplates=readLocal('templates',[]);
 let templates=Array.isArray(savedTemplates) ? savedTemplates.map(normalizeTemplate).filter(Boolean) : [];
 const savedFavorites=readLocal('favorites',[]);
-let favorites=new Set(Array.isArray(savedFavorites) ? savedFavorites.filter(id=>typeof id==='string' && Object.hasOwn(ICONS,id)) : []);
+let favorites=new Set(Array.isArray(savedFavorites) ? savedFavorites.filter(id=>typeof id==='string' && (Object.hasOwn(ICONS,id) || personalIcons.has(id))) : []);
 const availableWidth = margin => pageWidth - 2*margin - cutStroke;
 let imageDrag = null;
+let secondIcon='', mainAsset=null, secondAsset=null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const normal = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const measure = document.createElement('canvas').getContext('2d');
 
 for (const name of new Set(ICON_OPTIONS.map(item => item.category))) $('category').add(new Option(name,name));
-function iconMarkup(id,color) {
+function iconMarkup(id,color,asset=null) {
+  if (asset) return assetMarkup(asset,color);
   return `<g fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${(ICONS[id]||'').replaceAll('#fff',color)}</g>`;
 }
 function drawIcons() {
   const category=$('category').value;
   const query=normal($('search').value.trim());
-  const options = [{id:'',label:'Sans pictogramme',category:''},...ICON_OPTIONS].filter(item =>
+  const selected=$('iconTarget').value==='second' ? secondIcon : icon;
+  const available=new Map(personalIcons);
+  for (const asset of [mainAsset,secondAsset]) if (asset && !available.has(asset.id)) available.set(asset.id,asset);
+  const assets=Array.from(available.values(),asset=>({...asset,category:'personal'}));
+  const options = [{id:'',label:'Sans pictogramme',category:''},...ICON_OPTIONS,...assets].filter(item =>
     (!category || (category==='favorites' ? favorites.has(item.id) : category===item.category)) &&
-    normal(item.label).includes(query));
+    normal(item.label+' '+(item.keywords||'')).includes(query));
   $('iconEmpty').hidden=options.length>0;
-  $('toggleFavorite').disabled=!icon || !!image;
-  $('toggleFavorite').textContent=favorites.has(icon) ? 'Retirer des favoris' : 'Ajouter aux favoris';
+  $('toggleFavorite').disabled=!selected || ($('iconTarget').value==='main' && !!image);
+  $('toggleFavorite').textContent=favorites.has(selected) ? 'Retirer des favoris' : 'Ajouter aux favoris';
   $('icons').replaceChildren(...options.map(item => {
     const button = document.createElement('button');
     button.type = 'button';
     button.title = item.label;
     button.setAttribute('aria-label',item.label);
-    button.setAttribute('aria-pressed',String(item.id === icon));
+    button.setAttribute('aria-pressed',String(item.id === selected));
     button.dataset.icon = item.id;
-    button.innerHTML = item.id ? `<svg viewBox="0 0 120 120" aria-hidden="true">${iconMarkup(item.id,'currentColor')}</svg>` : 'Ø';
+    button.innerHTML = item.id ? `<svg viewBox="0 0 120 120" aria-hidden="true">${iconMarkup(item.id,'#075b56',available.get(item.id))}</svg>` : 'Ø';
     return button;
   }));
 }
 function current() {
   const values = Object.fromEntries(fields.map(id => [id,$(id).value]));
-  return {...values,face:Number(values.format === 'custom' ? values.face : values.format),cut:Number(values.cut),qty:Number(values.qty),ringRepeat:$('ringRepeat').checked,icon,image};
+  return {...values,face:Number(values.format === 'custom' ? values.face : values.format),cut:Number(values.cut),qty:Number(values.qty),ringRepeat:$('ringRepeat').checked,icon,image,secondIcon,mainAsset,secondAsset};
 }
 function syncFormat() {
   const custom = $('format').value === 'custom';
@@ -768,16 +916,21 @@ function badge(entry,id,preview=false) {
   const imageSize = (logo ? face * .58 * (ring ? logoScale : 1) : cut) * Number(entry.zoom);
   const alignment = logo ? 'meet' : 'slice';
   const titleY = hasIcon ? (subtitle ? 14 : 21) : (subtitle ? 0 : 6);
-  const iconY = title || subtitle ? -34 : -19;
+  const iconCenterY = title || subtitle ? -16 : -1;
+  function visual(key,id,asset,x,y,size) {
+    if (!id) return '';
+    const hit=preview ? '<rect width="120" height="120" fill="transparent"/>' : '';
+    return `<g data-visual="${key}" transform="translate(${x-size/2} ${y-size/2}) scale(${size/120})">${hit}${iconMarkup(id,fg,asset)}</g>`;
+  }
   return `<defs><clipPath id="${id}"><circle r="${cut/2}"/></clipPath></defs>
     <g clip-path="url(#${id})">
     <circle r="${cut/2}" fill="${bg}"/>
-    ${entry.image ? `<image href="${entry.image}" x="${-imageSize/2+cut*entry.x/100}" y="${-imageSize/2+cut*entry.y/100}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid ${alignment}"/>` : ''}
+    ${entry.image ? `<image data-visual="image" href="${entry.image}" x="${-imageSize/2+cut*entry.x/100}" y="${-imageSize/2+cut*entry.y/100}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid ${alignment}"/>` : ''}
     <g transform="scale(${scale})">${ring}<g transform="scale(${centerScale})">
-    ${hasIcon ? `<g transform="translate(-18 ${iconY}) scale(.30)">${iconMarkup(entry.icon,fg)}</g>` : ''}
+    ${hasIcon ? visual('main',entry.icon,entry.mainAsset,Number(entry.mainX),iconCenterY+Number(entry.mainY),Number(entry.mainSize)) : ''}
     ${textLine(title,titleY,72,17,fg,800)}
     ${textLine(subtitle,titleY+12,62,9,fg,650)}
-    </g></g></g><circle r="${cut/2}" fill="none" stroke="#262626" stroke-width=".2"/>
+    </g>${visual('second',entry.secondIcon,entry.secondAsset,Number(entry.secondX),Number(entry.secondY),Number(entry.secondSize))}</g></g><circle r="${cut/2}" fill="none" stroke="#262626" stroke-width=".2"/>
     ${preview ? `<g fill="none" stroke="${fg}" stroke-opacity=".85" stroke-width=".23" stroke-dasharray=".8 .65"><circle r="${face/2}"/><circle r="${face*.41*centerScale}"/></g>` : ''}`;
 }
 function showBadge() {
@@ -787,7 +940,8 @@ function showBadge() {
   $('arcFields').hidden=!arcs;
   $('circleFields').hidden=arcs;
   $('ringRotationLabel').hidden=arcs;
-  $('toggleFavorite').disabled=!icon || !!image;
+  $('mainIconSettings').hidden=!icon || !!image;
+  $('secondIconSettings').hidden=!secondIcon;
   const diameter = entry.face * Number(entry.ringRadius) / 50;
   $('ringDiameterValue').value = `${diameter.toLocaleString('fr-FR',{maximumFractionDigits:1})} mm`;
   $('ringAngleValue').value = `${entry.ringAngle}°`;
@@ -795,9 +949,9 @@ function showBadge() {
   const valid = entry.face >= 10 && entry.cut >= entry.face && entry.cut <= 184;
   const safe = valid ? entry : {...entry,face:32,cut:44};
   const span = safe.cut + 3;
-  $('preview').classList.toggle('has-image',Boolean(image));
-  $('imageHelp').textContent = image
-    ? 'Faites glisser l’image sur le badge pour la repositionner.'
+  $('preview').classList.toggle('has-image',Boolean(image || icon || secondIcon));
+  $('imageHelp').textContent = image || icon || secondIcon
+    ? 'Faites glisser un visuel pour le repositionner. Vous pouvez aussi déposer un fichier image.'
     : 'Déposez une image sur le badge ou utilisez « Importer une image ».';
   $('resetImage').disabled = $('clearImage').disabled = !image;
   $('preview').innerHTML = `<svg role="img" aria-label="Aperçu du badge" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(safe,'previewClip',true)}</svg>`;
@@ -851,19 +1005,39 @@ function endEdit() {
   $('add').textContent='Ajouter à la planche';
   $('cancel').hidden=true;
 }
-$('icons').addEventListener('click',event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  icon=button.dataset.icon; image=''; imageJob++; $('file').value='';
+function selectIcon(id) {
+  const asset=personalIcons.get(id) ?? [mainAsset,secondAsset].find(item=>item?.id===id) ?? null;
+  if ($('iconTarget').value==='second') {
+    secondIcon=id;
+    secondAsset=asset;
+    $('visualOptions').open=Boolean(id);
+  } else {
+    icon=id;
+    mainAsset=asset;
+    image=''; imageJob++; $('file').value='';
+  }
   drawIcons();
   showBadge();
-  Array.from($('icons').children).find(item=>item.dataset.icon===icon)?.focus();
+}
+$('icons').addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if (!button) return;
+  const id=button.dataset.icon;
+  selectIcon(id);
+  Array.from($('icons').children).find(item=>item.dataset.icon===id)?.focus();
 });
+$('iconTarget').addEventListener('change',drawIcons);
+$('clearSecond').addEventListener('click',()=>{
+  secondIcon=''; secondAsset=null;
+  drawIcons(); showBadge();
+});
+$('assetForm').addEventListener('submit',addPersonalIcon);
 $('category').addEventListener('change',drawIcons);
 $('toggleFavorite').addEventListener('click',()=>{
-  if (!icon || image) return;
+  const selected=$('iconTarget').value==='second' ? secondIcon : image ? '' : icon;
+  if (!selected) return;
   const next=new Set(favorites);
-  if (next.has(icon)) next.delete(icon); else next.add(icon);
+  if (next.has(selected)) next.delete(selected); else next.add(selected);
   if (!writeLocal('favorites',Array.from(next))) return;
   favorites=next;
   drawIcons();
@@ -893,25 +1067,17 @@ async function importImage(file) {
     $('file').value='';
     return;
   }
-  const url=URL.createObjectURL(file);
   try {
-    const source=new Image();
-    source.src=url;
-    await source.decode();
+    const data=await rasterize(file,1200,'image/webp');
     if (job!==imageJob) return;
-    const canvas=document.createElement('canvas');
-    const ratio=Math.min(1,1200/Math.max(source.width,source.height));
-    canvas.width=Math.max(1,Math.round(source.width*ratio));
-    canvas.height=Math.max(1,Math.round(source.height*ratio));
-    canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
-    image=canvas.toDataURL('image/webp',.94);
+    image=data;
     centerImage();
     $('imageOptions').open=true;
     $('status').textContent='Image importée.';
-    showBadge();
+    drawIcons(); showBadge();
   } catch {
     if (job===imageJob) $('status').textContent='Cette image ne peut pas être ouverte.';
-  } finally { URL.revokeObjectURL(url); }
+  }
 }
 $('file').addEventListener('change',()=>importImage($('file').files[0]));
 $('resetImage').addEventListener('click',()=>{ centerImage(); showBadge(); });
@@ -945,25 +1111,39 @@ preview.addEventListener('drop',event=>{
   $('file').value='';
   importImage(event.dataTransfer.files[0]);
 });
+preview.addEventListener('wheel',event=>{
+  if (!event.shiftKey || !event.deltaY) return;
+  const visual=event.target.closest('[data-visual]')?.dataset.visual;
+  if (!visual) return;
+  event.preventDefault();
+  const field=$(visual==='image' ? 'zoom' : visual+'Size');
+  field.value=Number(field.value)-Math.sign(event.deltaY)*(visual==='image' ? .05 : 2);
+  showBadge();
+},{passive:false});
 preview.addEventListener('pointerdown',event=>{
   const svg=event.target.closest('svg');
-  if (!image || !svg || event.button!==0 || imageDrag) return;
-  const cut=current().cut;
-  if (cut<10 || cut>184 || !Number.isFinite(cut)) return;
+  const visual=event.target.closest('[data-visual]')?.dataset.visual;
+  if (!visual || !svg || event.button!==0 || imageDrag) return;
+  const entry=current();
+  if (entry.face<10 || entry.cut<entry.face || entry.cut>184 || !Number.isFinite(entry.cut)) return;
+  const [fieldX,fieldY]=visual==='image' ? ['x','y'] : [visual+'X',visual+'Y'];
+  const hasRing=entry.face>=ringMinDiameter && (entry.ringMode==='arcs'
+    ? Boolean(entry.arcTop.trim() || entry.arcBottom.trim()) : Boolean(entry.ringText.trim()));
+  const diameter=visual==='image' ? entry.cut : entry.face*(visual==='main' && hasRing ? Number(entry.centerSize)/100 : 1);
   const mmPerPixel=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
   imageDrag={
-    id:event.pointerId,startX:event.clientX,startY:event.clientY,
-    x:Number($('x').value),y:Number($('y').value),percentPerPixel:100*mmPerPixel/cut
+    id:event.pointerId,startX:event.clientX,startY:event.clientY,fieldX,fieldY,
+    x:Number($(fieldX).value),y:Number($(fieldY).value),percentPerPixel:100*mmPerPixel/diameter
   };
   preview.setPointerCapture(event.pointerId);
   preview.classList.add('is-moving');
 });
 preview.addEventListener('pointermove',event=>{
   if (imageDrag?.id!==event.pointerId) return;
-  const {startX,startY,x,y,percentPerPixel}=imageDrag;
+  const {startX,startY,x,y,fieldX,fieldY,percentPerPixel}=imageDrag;
   const clamp=value=>Math.max(-50,Math.min(50,Math.round(value)));
-  $('x').value=clamp(x+(event.clientX-startX)*percentPerPixel);
-  $('y').value=clamp(y+(event.clientY-startY)*percentPerPixel);
+  $(fieldX).value=clamp(x+(event.clientX-startX)*percentPerPixel);
+  $(fieldY).value=clamp(y+(event.clientY-startY)*percentPerPixel);
   showBadge();
 });
 function endImageDrag(event) {
@@ -974,7 +1154,7 @@ function endImageDrag(event) {
 preview.addEventListener('pointerup',endImageDrag);
 preview.addEventListener('pointercancel',endImageDrag);
 preview.addEventListener('lostpointercapture',endImageDrag);
-$('clearImage').addEventListener('click',()=>{ image=''; imageJob++; $('file').value=''; showBadge(); });
+$('clearImage').addEventListener('click',()=>{ image=''; imageJob++; $('file').value=''; drawIcons(); showBadge(); });
 $('editor').addEventListener('submit',event=>{
   event.preventDefault();
   const entry=current();
@@ -1034,6 +1214,9 @@ function loadEntry(entry) {
   $('ringRepeat').checked=entry.ringRepeat;
   icon=entry.icon;
   image=entry.image;
+  secondIcon=entry.secondIcon;
+  mainAsset=entry.mainAsset;
+  secondAsset=entry.secondAsset;
   imageJob++;
   $('file').value='';
   $('cut').setCustomValidity('');
@@ -1063,7 +1246,7 @@ function normalizeTemplate(raw) {
   const entry={};
   for (const id of fields) {
     const input=$(id);
-    const value=raw.badge[id];
+    const value=raw.badge[id] ?? visualDefaults[id];
     if (typeof value!=='string' && typeof value!=='number') return null;
     const test=input.cloneNode(true);
     test.disabled=false;
@@ -1076,11 +1259,14 @@ function normalizeTemplate(raw) {
   entry.cut=Number(entry.cut);
   entry.qty=Number(entry.qty);
   if (entry.cut<=entry.face) return null;
-  const {icon,image,ringRepeat}=raw.badge;
-  if (typeof icon!=='string' || (icon && !Object.hasOwn(ICONS,icon))) return null;
+  const {icon,image,ringRepeat,secondIcon='',mainAsset:rawMain,secondAsset:rawSecond}=raw.badge;
+  const mainAsset=rawMain ? normalizeAsset(rawMain) : null;
+  const secondAsset=rawSecond ? normalizeAsset(rawSecond) : null;
+  const known=(id,asset)=>typeof id==='string' && (asset ? asset.id===id : !id || Object.hasOwn(ICONS,id));
+  if ((rawMain && !mainAsset) || (rawSecond && !secondAsset) || !known(icon,mainAsset) || !known(secondIcon,secondAsset)) return null;
   if (typeof image!=='string' || image.length>9000000 || (image && !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))) return null;
   if (typeof ringRepeat!=='boolean') return null;
-  return {version:1,name:raw.name.trim(),badge:{...entry,icon,image,ringRepeat}};
+  return {version:1,name:raw.name.trim(),badge:{...entry,icon,image,ringRepeat,secondIcon,mainAsset,secondAsset}};
 }
 function refreshTemplates(selected='') {
   $('templateList').replaceChildren(new Option('Choisir un modèle',''),...templates.map(({name},i)=>new Option(name,String(i))));
@@ -1147,7 +1333,7 @@ $('importTemplate').addEventListener('change',async()=>{
   $('importTemplate').value='';
   if (!file) return;
   try {
-    if (file.size>10000000) throw new Error();
+    if (file.size>14000000) throw new Error();
     const template=normalizeTemplate(JSON.parse(await file.text()));
     if (job!==templateJob) return;
     if (!template) throw new Error();
