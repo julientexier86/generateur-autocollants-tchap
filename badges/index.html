@@ -1509,8 +1509,10 @@ function normalizeTemplate(raw) {
     if (typeof value!=='string' && typeof value!=='number') return null;
     const test=input.cloneNode(true);
     test.disabled=false;
-    test.value=String(value);
-    if (!test.checkValidity() || (input.maxLength>=0 && test.value.length>(['title','subtitle'].includes(id) ? 120 : input.maxLength)) || test.value!==String(value)) return null;
+    const canonical=input.type==='color' && /^#[0-9a-f]{6}$/i.test(String(value))
+      ? String(value).toLowerCase() : String(value);
+    test.value=canonical;
+    if (!test.checkValidity() || (input.maxLength>=0 && test.value.length>(['title','subtitle'].includes(id) ? 120 : input.maxLength)) || test.value!==canonical) return null;
     entry[id]=test.value;
   }
   if (entry.format!=='custom') entry.face=entry.format;
