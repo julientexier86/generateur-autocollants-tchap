@@ -65,6 +65,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <p class="hint image-help" id="imageHelp">Déposez une image sur le badge ou utilisez « Importer une image ».</p>
 <p class="hint">Les pointillés délimitent la face finie et la zone conseillée pour le texte. Seul le trait de découpe extérieur est imprimé.</p>
 <h2 style="margin-top:18px">Planche A4</h2>
+<label>Marge sur les quatre côtés (mm)<input type="number" id="sheetMargin" min="10" max="30" step="1" value="15" required></label>
 <ul id="queue"></ul><div id="count" class="hint"></div>
 <div class="row" style="margin-top:10px"><button type="button" class="primary" id="printBadges">Imprimer / PDF</button><button type="button" id="test">Imprimer un gabarit d’essai</button></div>
 <p class="hint" style="margin-top:10px">Dans la fenêtre d’impression, choisissez A4, taille réelle (100 %), et désactivez les en-têtes et pieds de page. Vérifiez le repère de 50 mm à la règle.</p>
@@ -585,6 +586,11 @@ const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
 const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize'];
 const queue = [];
+const pageWidth = 210;
+const pageHeight = 297;
+const cutStroke = .2;
+let sheetMargin = Number($('sheetMargin').value);
+const availableWidth = margin => pageWidth - 2*margin - cutStroke;
 let imageDrag = null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
@@ -621,7 +627,11 @@ function syncFormat() {
 }
 function validate(entry) {
   $('cut').setCustomValidity(entry.cut <= entry.face ? 'Le disque de papier doit dépasser le diamètre du badge fini.' : '');
-  return $('editor').reportValidity();
+  if (!$('editor').reportValidity()) return false;
+  if (entry.cut <= availableWidth(sheetMargin)) return true;
+  $('status').textContent = 'Ce disque est trop large pour la marge A4 choisie.';
+  $('sheetMargin').focus();
+  return false;
 }
 function textLine(value, y, limit, maxSize, color, weight) {
   if (!value.trim()) return '';
@@ -688,13 +698,16 @@ function showBadge() {
   $('resetImage').disabled = $('clearImage').disabled = !image;
   $('preview').innerHTML = `<svg role="img" aria-label="Aperçu du badge" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(safe,'previewClip',true)}</svg>`;
 }
-function paginate(entries) {
+function paginate(entries, margin) {
   const pages = [[]];
-  let x=12, y=12, rowHeight=0;
+  const start = margin + cutStroke/2;
+  const right = pageWidth - start;
+  const bottom = pageHeight - margin - 10;
+  let x=start, y=start, rowHeight=0;
   for (const entry of entries) {
     for (let copy=0; copy<entry.qty; copy++) {
-      if (x + entry.cut > 198) { x=12; y+=rowHeight+3; rowHeight=0; }
-      if (y + entry.cut > 272) { pages.push([]); x=12; y=12; rowHeight=0; }
+      if (x + entry.cut > right) { x=start; y+=rowHeight+3; rowHeight=0; }
+      if (y + entry.cut > bottom) { pages.push([]); x=start; y=start; rowHeight=0; }
       pages.at(-1).push({entry,x:x+entry.cut/2,y:y+entry.cut/2});
       x+=entry.cut+3;
       rowHeight=Math.max(rowHeight,entry.cut);
@@ -703,9 +716,10 @@ function paginate(entries) {
   return pages;
 }
 function sheet(body,label) {
+  const rulerY = pageHeight - sheetMargin - 3;
   return `<svg class="sheet" xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-label="${esc(label)}">${body}
-  <path d="M12 282v4m0-2h50m0-2v4" fill="none" stroke="#172936" stroke-width=".25"/>
-  <text x="65" y="285" font-size="3" font-family="system-ui">50 mm · ${esc(label)}</text></svg>`;
+  <path d="M${sheetMargin+.15} ${rulerY-2}v4m0-2h50m0-2v4" fill="none" stroke="#172936" stroke-width=".25"/>
+  <text x="${sheetMargin+53}" y="${rulerY+1}" font-size="3" font-family="system-ui">50 mm · ${esc(label)}</text></svg>`;
 }
 function renderQueue() {
   $('queue').replaceChildren(...queue.map((entry,index) => {
@@ -720,7 +734,7 @@ function renderQueue() {
     }
     return li;
   }));
-  const pages = paginate(queue);
+  const pages = paginate(queue,sheetMargin);
   const total = queue.reduce((sum,entry)=>sum+entry.qty,0);
   $('count').textContent = total ? `${total} badge(s) sur ${pages.length} page(s)` : 'La planche est vide.';
   $('printBadges').disabled = !total;
@@ -878,12 +892,28 @@ $('queue').addEventListener('click',event=>{
   $('title').focus();
 });
 $('cancel').addEventListener('click',endEdit);
+$('sheetMargin').addEventListener('change',()=>{
+  const margin = $('sheetMargin').valueAsNumber;
+  if (!$('sheetMargin').checkValidity()) {
+    $('sheetMargin').value=sheetMargin;
+    $('status').textContent='Choisissez une marge entière entre 10 et 30 mm.';
+    return;
+  }
+  if (queue.some(entry=>entry.cut>availableWidth(margin))) {
+    $('sheetMargin').value=sheetMargin;
+    $('status').textContent='Cette marge est trop grande pour un disque déjà présent sur la planche.';
+    return;
+  }
+  sheetMargin=margin;
+  $('status').textContent='';
+  renderQueue();
+});
 $('printBadges').addEventListener('click',()=>{ renderQueue(); window.print(); });
 $('test').addEventListener('click',()=>{
   const entry=current();
   if (!validate(entry)) return;
   printTest=true;
-  $('print').innerHTML=sheet(`<g transform="translate(105 130)" fill="none" stroke="#172936" stroke-width=".25">
+  $('print').innerHTML=sheet(`<g transform="translate(105 130)" fill="none" stroke="#172936" stroke-width=".2">
     <circle r="${entry.cut/2}"/><circle r="${entry.face/2}" stroke-dasharray="1 1"/></g>
     <text x="105" y="240" text-anchor="middle" font-family="system-ui" font-size="4">Badge Ø ${entry.face} mm · Découpe Ø ${entry.cut} mm</text>`,'Gabarit d’essai');
   window.print();
