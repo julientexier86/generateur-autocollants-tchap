@@ -81,7 +81,7 @@ button:disabled { opacity: .48; cursor: default; }
 .template-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; padding: 8px 5px; overflow-wrap: anywhere; }
 .template-card svg { display: block; width: min(100%,104px); height: auto; margin: auto; }
 .template-card small { color: var(--muted); font-weight: 500; }
-.template-gallery-title { margin: 5px 0 7px; }
+.template-gallery-group > .template-grid { padding-bottom: 10px; }
 .editor-actions { padding-top: 12px; border-top: 1px solid var(--line); }
 .editor-actions label { flex: 0 1 124px; }
 #queue { list-style: none; margin: 12px 0 0; padding: 0; max-height: 360px; overflow: auto; }
@@ -1172,6 +1172,1041 @@ const ambassadorTemplates=[
     }
   }
 ].map(normalizeTemplate).filter(Boolean);
+const collegeCollections = [
+  [
+    "Représentation et entraide",
+    "reperes-",
+    [
+      {
+        "version": 1,
+        "name": "Délégué de classe",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-delegues",
+            "label": "Délégué de classe",
+            "keywords": "Représentation et entraide",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#f9d674\" fill-opacity=\".12\" stroke=\"#f9d674\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M25 29h50v34H48L35 75V63H25Z\" fill=\"#f9d674\"/><path d=\"m43 47 7 7 12-15\" fill=\"none\" stroke=\"#24305d\" stroke-width=\"5\"/><path d=\"M72 71q9-2 12-9\" fill=\"none\" stroke=\"#baceff\" stroke-width=\"5\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "DÉLÉGUÉ DE CLASSE",
+          "arcBottom": "JE VOUS REPRÉSENTE",
+          "bg": "#24305d",
+          "fg": "#fff4e2",
+          "icon": "perso-college-delegues"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Équipe CVC",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-cvc",
+            "label": "Équipe CVC",
+            "keywords": "Représentation et entraide",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#f7a7c7\" fill-opacity=\".12\" stroke=\"#f7a7c7\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><circle cx=\"50\" cy=\"30\" r=\"13\" fill=\"#fce184\"/><circle cx=\"26\" cy=\"59\" r=\"12\" fill=\"#f7a7c7\"/><circle cx=\"74\" cy=\"59\" r=\"12\" fill=\"#f7a7c7\"/><path d=\"M50 43v14m-12 2h24m-12 0v15\" fill=\"none\" stroke=\"#fce184\" stroke-width=\"5\"/><circle cx=\"50\" cy=\"78\" r=\"7\" fill=\"#fce184\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ÉQUIPE CVC",
+          "arcBottom": "DES IDÉES POUR LE COLLÈGE",
+          "bg": "#3f245a",
+          "fg": "#fff4e2",
+          "icon": "perso-college-cvc"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Coup de pouce",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-entraide",
+            "label": "Coup de pouce",
+            "keywords": "Représentation et entraide",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#b8eed1\" fill-opacity=\".12\" stroke=\"#b8eed1\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M16 58 34 38l14 8 15-12 21 21-19 22-13-7-13 6Z\" fill=\"#b8eed1\" stroke=\"#1c4a43\" stroke-width=\"3\"/><path d=\"m39 49 12 9 10-7m-17 16 7 5m5-12 12 9\" fill=\"none\" stroke=\"#1c4a43\" stroke-width=\"3\"/><path d=\"M51 18v12m-6-6h12\" stroke=\"#ffd17a\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "COUP DE POUCE",
+          "arcBottom": "ON S’AIDE",
+          "bg": "#1c4a43",
+          "fg": "#fff4e2",
+          "icon": "perso-college-entraide"
+        }
+      }
+    ]
+  ],
+  [
+    "Webradio et médias",
+    "medias-",
+    [
+      {
+        "version": 1,
+        "name": "Webradio · En ondes",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-radio",
+            "label": "Webradio · En ondes",
+            "keywords": "Webradio et médias",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffc978\" fill-opacity=\".12\" stroke=\"#ffc978\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><rect x=\"39\" y=\"23\" width=\"22\" height=\"46\" rx=\"11\" fill=\"#ffc978\"/><path d=\"M30 50v7a20 20 0 0 0 40 0v-7M50 77v8m-11 0h22M19 36q-7 12 0 24m62-24q7 12 0 24\" fill=\"none\" stroke=\"#a1f2eb\" stroke-width=\"4\"/><path d=\"M45 37h10m-10 8h10\" stroke=\"#142847\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "WEBRADIO",
+          "arcBottom": "EN ONDES",
+          "bg": "#142847",
+          "fg": "#fff4e2",
+          "icon": "perso-college-radio"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club journal",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-journal",
+            "label": "Club journal",
+            "keywords": "Webradio et médias",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffe7a6\" fill-opacity=\".12\" stroke=\"#ffe7a6\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M26 27h45v40a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8Z\" fill=\"#ffe7a6\"/><path d=\"M71 38h9v28a9 9 0 0 1-9 9H60\" fill=\"none\" stroke=\"#f2a4b9\" stroke-width=\"5\"/><path d=\"M35 37h27M35 63h27m-12-9h12\" stroke=\"#672e44\" stroke-width=\"3\"/><rect x=\"35\" y=\"45\" width=\"10\" height=\"10\" rx=\"1\" fill=\"#672e44\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB JOURNAL",
+          "arcBottom": "À LA UNE",
+          "bg": "#672e44",
+          "fg": "#fff4e2",
+          "icon": "perso-college-journal"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Équipe vidéo",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-video",
+            "label": "Équipe vidéo",
+            "keywords": "Webradio et médias",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#fbc1df\" fill-opacity=\".12\" stroke=\"#fbc1df\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><rect x=\"21\" y=\"40\" width=\"57\" height=\"37\" rx=\"5\" fill=\"#fbc1df\"/><path d=\"m20 36 52-14 3 12-52 14z\" fill=\"#b9eff0\"/><path d=\"m30 34 8 8m7-12 8 8m7-12 8 8\" stroke=\"#48295c\" stroke-width=\"3\"/><path d=\"m45 51 15 8-15 9z\" fill=\"#48295c\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ÉQUIPE VIDÉO",
+          "arcBottom": "ÇA TOURNE",
+          "bg": "#48295c",
+          "fg": "#fff4e2",
+          "icon": "perso-college-video"
+        }
+      }
+    ]
+  ],
+  [
+    "Lecture, arts et scène",
+    "culture-",
+    [
+      {
+        "version": 1,
+        "name": "Club lecture",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-lecture",
+            "label": "Club lecture",
+            "keywords": "Lecture, arts et scène",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffc6d9\" fill-opacity=\".12\" stroke=\"#ffc6d9\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M19 36q19-7 31 5 12-12 31-5v36q-19-7-31 4-12-11-31-4z\" fill=\"#ffc6d9\" stroke=\"#482647\" stroke-width=\"3\"/><path d=\"M50 41v35m-21-26 13 3m-13 5 13 3m16-8 13-3m-13 11 13-3\" stroke=\"#482647\" stroke-width=\"2.5\"/><path d=\"M50 17v15m-7-7h14\" stroke=\"#f7d67f\" stroke-width=\"4\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB LECTURE",
+          "arcBottom": "UN LIVRE, UNE AVENTURE",
+          "bg": "#482647",
+          "fg": "#fff4e2",
+          "icon": "perso-college-lecture"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club théâtre",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-scene",
+            "label": "Club théâtre",
+            "keywords": "Lecture, arts et scène",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffd878\" fill-opacity=\".12\" stroke=\"#ffd878\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M23 27q15 8 32 0v24q-16 21-32 0z\" fill=\"#ffd878\"/><path d=\"M45 43q18 5 32-6l6 23q-10 25-32 7z\" fill=\"#ff9eb0\" stroke=\"#4e2549\" stroke-width=\"3\"/><path d=\"M29 40h4m9 0h4m-13 7q6 6 11 0m9 8 4-1m11-2 4-1m-13 13q4-6 10-3\" fill=\"none\" stroke=\"#4e2549\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB THÉÂTRE",
+          "arcBottom": "EN SCÈNE",
+          "bg": "#4e2549",
+          "fg": "#fff4e2",
+          "icon": "perso-college-scene"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Chorale",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-chorale",
+            "label": "Chorale",
+            "keywords": "Lecture, arts et scène",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffc2a3\" fill-opacity=\".12\" stroke=\"#ffc2a3\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M40 67V31l33-8v35M40 41l33-8\" fill=\"none\" stroke=\"#ffc2a3\" stroke-width=\"5\"/><ellipse cx=\"32\" cy=\"68\" rx=\"10\" ry=\"7\" fill=\"#ffc2a3\"/><ellipse cx=\"65\" cy=\"59\" rx=\"10\" ry=\"7\" fill=\"#ffc2a3\"/><path d=\"M83 47v15m-7-7h14M21 25v14m-7-7h14\" stroke=\"#b2e9ff\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CHORALE",
+          "arcBottom": "ON DONNE DE LA VOIX",
+          "bg": "#283761",
+          "fg": "#fff4e2",
+          "icon": "perso-college-chorale"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Atelier arts",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-arts",
+            "label": "Atelier arts",
+            "keywords": "Lecture, arts et scène",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffb77a\" fill-opacity=\".12\" stroke=\"#ffb77a\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M48 22c23 0 35 13 35 28 0 10-9 16-18 17-11 1-8 14-22 12-17-2-26-12-26-24 0-19 13-33 31-33Z\" fill=\"#ffb77a\"/><circle cx=\"32\" cy=\"43\" r=\"5\" fill=\"#9b3b71\"/><circle cx=\"47\" cy=\"34\" r=\"5\" fill=\"#1e5d60\"/><circle cx=\"64\" cy=\"39\" r=\"5\" fill=\"#463981\"/><circle cx=\"30\" cy=\"57\" r=\"5\" fill=\"#b64534\"/><path d=\"m54 60 22-24 5 5-23 23-10 4Z\" fill=\"#ffdfb6\" stroke=\"#542844\" stroke-width=\"2\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ATELIER ARTS",
+          "arcBottom": "CRÉER SANS LIMITES",
+          "bg": "#542844",
+          "fg": "#fff4e2",
+          "icon": "perso-college-arts"
+        }
+      }
+    ]
+  ],
+  [
+    "Sciences, numérique et langues",
+    "explorer-",
+    [
+      {
+        "version": 1,
+        "name": "Club sciences",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-science",
+            "label": "Club sciences",
+            "keywords": "Sciences, numérique et langues",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#a6f4ce\" fill-opacity=\".12\" stroke=\"#a6f4ce\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M41 23h18m-15 0v19L25 70q-4 8 6 8h38q10 0 6-8L56 42V23\" fill=\"#a6f4ce\" stroke=\"#283661\" stroke-width=\"3\"/><path d=\"M34 59q15-8 32 0l9 15H25z\" fill=\"#529a86\"/><circle cx=\"45\" cy=\"66\" r=\"4\" fill=\"#ffdc78\"/><circle cx=\"57\" cy=\"60\" r=\"3\" fill=\"#ffdc78\"/><path d=\"M67 28v13m-6-6h12\" stroke=\"#ffdc78\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB SCIENCES",
+          "arcBottom": "ON EXPÉRIMENTE",
+          "bg": "#283661",
+          "fg": "#fff4e2",
+          "icon": "perso-college-science"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club robotique",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-robot",
+            "label": "Club robotique",
+            "keywords": "Sciences, numérique et langues",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#91ebd7\" fill-opacity=\".12\" stroke=\"#91ebd7\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M50 22v13M25 51h-8v14h8m50-14h8v14h-8\" stroke=\"#ffd27b\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"50\" cy=\"20\" r=\"5\" fill=\"#ffd27b\"/><rect x=\"25\" y=\"35\" width=\"50\" height=\"40\" rx=\"10\" fill=\"#91ebd7\"/><circle cx=\"40\" cy=\"51\" r=\"5\" fill=\"#154747\"/><circle cx=\"60\" cy=\"51\" r=\"5\" fill=\"#154747\"/><path d=\"M42 64h16\" stroke=\"#154747\" stroke-width=\"4\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB ROBOTIQUE",
+          "arcBottom": "ON ASSEMBLE",
+          "bg": "#154747",
+          "fg": "#fff4e2",
+          "icon": "perso-college-robot"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club langues",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-langues",
+            "label": "Club langues",
+            "keywords": "Sciences, numérique et langues",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#c1efff\" fill-opacity=\".12\" stroke=\"#c1efff\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><circle cx=\"45\" cy=\"52\" r=\"26\" fill=\"#c1efff\"/><ellipse cx=\"45\" cy=\"52\" rx=\"12\" ry=\"26\" fill=\"none\" stroke=\"#283660\" stroke-width=\"3\"/><path d=\"M20 52h48m-44-13h41M24 65h44\" stroke=\"#283660\" stroke-width=\"3\"/><path d=\"M61 35h22v18h-8l-8 7v-7h-6z\" fill=\"#fbc292\" stroke=\"#283660\" stroke-width=\"2\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB LANGUES",
+          "arcBottom": "LE MONDE NOUS PARLE",
+          "bg": "#283660",
+          "fg": "#fff4e2",
+          "icon": "perso-college-langues"
+        }
+      }
+    ]
+  ],
+  [
+    "Sport et défis",
+    "sport-",
+    [
+      {
+        "version": 1,
+        "name": "Association sportive",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-as",
+            "label": "Association sportive",
+            "keywords": "Sport et défis",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffc871\" fill-opacity=\".12\" stroke=\"#ffc871\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"m50 18 10 18 21 4-15 16 3 22-19-10-19 10 3-22-15-16 21-4z\" fill=\"#ffc871\"/><path d=\"m35 52 10 10 20-23\" fill=\"none\" stroke=\"#23395a\" stroke-width=\"5\"/><path d=\"M19 64v14m-7-7h14m55-7v14m-7-7h14\" stroke=\"#b7f4df\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ASSOCIATION SPORTIVE",
+          "arcBottom": "ESPRIT D’ÉQUIPE",
+          "bg": "#23395a",
+          "fg": "#fff4e2",
+          "icon": "perso-college-as"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club escalade",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-escalade",
+            "label": "Club escalade",
+            "keywords": "Sport et défis",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#eebafa\" fill-opacity=\".12\" stroke=\"#eebafa\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"m17 73 26-44 13 15 8-13 20 42z\" fill=\"#eebafa\"/><path d=\"m33 47 10-18 13 15 8-13 9 18-11-5-7 8-11-8z\" fill=\"#f6d47f\"/><path d=\"M25 77h54\" stroke=\"#f6d47f\" stroke-width=\"3\"/><path d=\"M70 18v12m-6-6h12\" stroke=\"#f6d47f\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB ESCALADE",
+          "arcBottom": "PLUS HAUT ENSEMBLE",
+          "bg": "#452954",
+          "fg": "#fff4e2",
+          "icon": "perso-college-escalade"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Cross du collège",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-course",
+            "label": "Cross du collège",
+            "keywords": "Sport et défis",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffb994\" fill-opacity=\".12\" stroke=\"#ffb994\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><circle cx=\"62\" cy=\"26\" r=\"8\" fill=\"#fff0ad\"/><path d=\"m57 38-15 8-13-6m28-2 9 12 12 1m-25-11-9 19 15 9-6 13m-9-22-13 15H20\" fill=\"none\" stroke=\"#ffb994\" stroke-width=\"6\"/><path d=\"M17 51h13m-16 9h10\" stroke=\"#fff0ad\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CROSS DU COLLÈGE",
+          "arcBottom": "JE RELÈVE LE DÉFI",
+          "bg": "#64334a",
+          "fg": "#fff4e2",
+          "icon": "perso-college-course"
+        }
+      }
+    ]
+  ],
+  [
+    "Écologie et engagement",
+    "durable-",
+    [
+      {
+        "version": 1,
+        "name": "Éco-délégué",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-eco",
+            "label": "Éco-délégué",
+            "keywords": "Écologie et engagement",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#b8f1ba\" fill-opacity=\".12\" stroke=\"#b8f1ba\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M50 80V43m0 15C28 61 19 45 21 30q25-2 29 28zm0-6c2-20 15-31 35-31 2 21-13 32-35 31Z\" fill=\"#b8f1ba\" stroke=\"#1d4b3b\" stroke-width=\"3\"/><path d=\"M50 81V52m0 8-15-15m15 9 20-20m-32 46h24\" stroke=\"#f7d47c\" stroke-width=\"3\" fill=\"none\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ÉCO-DÉLÉGUÉ",
+          "arcBottom": "ON AGIT ICI",
+          "bg": "#1d4b3b",
+          "fg": "#fff4e2",
+          "icon": "perso-college-eco"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club jardin",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-jardin",
+            "label": "Club jardin",
+            "keywords": "Écologie et engagement",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#d4eaa7\" fill-opacity=\".12\" stroke=\"#d4eaa7\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M26 53h48l-8 24H34Z\" fill=\"#ffbb86\"/><path d=\"M50 54V30m0 13c-15 0-20-8-20-17 12-1 18 5 20 17zm0-7q3-15 20-17 1 16-20 17Z\" fill=\"#d4eaa7\" stroke=\"#39452e\" stroke-width=\"2.5\"/><path d=\"M31 58h38m-32 8h26\" stroke=\"#39452e\" stroke-width=\"2\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB JARDIN",
+          "arcBottom": "ÇA POUSSE",
+          "bg": "#39452e",
+          "fg": "#fff4e2",
+          "icon": "perso-college-jardin"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Atelier réemploi",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-reemploi",
+            "label": "Atelier réemploi",
+            "keywords": "Écologie et engagement",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#9ee9d5\" fill-opacity=\".12\" stroke=\"#9ee9d5\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M24 49a26 26 0 0 1 44-16l5 5m-2-15 2 15-15 1m18 12a26 26 0 0 1-44 16l-5-5m2 15-2-15 15-1\" fill=\"none\" stroke=\"#9ee9d5\" stroke-width=\"6\"/><path d=\"m51 39 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"#f9d07a\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ATELIER RÉEMPLOI",
+          "arcBottom": "UNE DEUXIÈME VIE",
+          "bg": "#25483f",
+          "fg": "#fff4e2",
+          "icon": "perso-college-reemploi"
+        }
+      }
+    ]
+  ],
+  [
+    "Accueil et grands moments",
+    "accueil-",
+    [
+      {
+        "version": 1,
+        "name": "Accueil des sixièmes",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-accueil",
+            "label": "Accueil des sixièmes",
+            "keywords": "Accueil et grands moments",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ffb8cb\" fill-opacity=\".12\" stroke=\"#ffb8cb\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M26 78V31h35v47m-25 0V39l25-8v47\" fill=\"#ffb8cb\" stroke=\"#4c2b54\" stroke-width=\"3\"/><path d=\"M49 57h3m12-8h19m-7-7 7 7-7 7M22 78h57\" stroke=\"#ffdf91\" stroke-width=\"4\" fill=\"none\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "ACCUEIL DES SIXIÈMES",
+          "arcBottom": "BIENVENUE AU COLLÈGE",
+          "bg": "#4c2b54",
+          "fg": "#fff4e2",
+          "icon": "perso-college-accueil"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Sortie scolaire",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-sortie",
+            "label": "Sortie scolaire",
+            "keywords": "Accueil et grands moments",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#c7edff\" fill-opacity=\".12\" stroke=\"#c7edff\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M27 29h46v44H27z\" fill=\"#c7edff\" stroke=\"#284667\" stroke-width=\"3\"/><path d=\"m27 37 15-8v44m15-44v44m0-16 16-8M29 54l12 6 12-20 16 4\" fill=\"none\" stroke=\"#284667\" stroke-width=\"2.5\"/><path d=\"M76 22v16m-8-8h16\" stroke=\"#ffd387\" stroke-width=\"4\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "SORTIE SCOLAIRE",
+          "arcBottom": "ON PART EXPLORER",
+          "bg": "#284667",
+          "fg": "#fff4e2",
+          "icon": "perso-college-sortie"
+        }
+      },
+      {
+        "version": 1,
+        "name": "Club échecs",
+        "badge": {
+          "format": "58",
+          "face": 58,
+          "cut": 70,
+          "title": "",
+          "subtitle": "",
+          "qty": 8,
+          "zoom": "1",
+          "x": "0",
+          "y": "0",
+          "imageMode": "cover",
+          "ringText": "",
+          "ringRadius": "42",
+          "ringSize": "5",
+          "ringAngle": "0",
+          "centerSize": "94",
+          "ringMode": "arcs",
+          "mainSize": "70",
+          "mainX": "0",
+          "mainY": "1",
+          "secondSize": "20",
+          "secondX": "22",
+          "secondY": "23",
+          "ringRepeat": false,
+          "image": "",
+          "secondIcon": "",
+          "mainAsset": {
+            "id": "perso-college-echecs",
+            "label": "Club échecs",
+            "keywords": "Accueil et grands moments",
+            "kind": "svg",
+            "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#f0c4e3\" fill-opacity=\".12\" stroke=\"#f0c4e3\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><path d=\"M32 73h37m-32-7h28V51l-8-21-9-11-1 12-14 11 1 10 12 3 9-7m-18 18v7\" fill=\"#f0c4e3\" stroke=\"#463255\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"38\" r=\"2\" fill=\"#463255\"/><path d=\"M72 27v14m-7-7h14\" stroke=\"#ffc889\" stroke-width=\"3\"/></svg>",
+            "mono": false
+          },
+          "secondAsset": null,
+          "arcTop": "CLUB ÉCHECS",
+          "arcBottom": "À TOI DE JOUER",
+          "bg": "#463255",
+          "fg": "#fff4e2",
+          "icon": "perso-college-echecs"
+        }
+      }
+    ]
+  ]
+].map(([label,prefix,items])=>[label,prefix,items.map(normalizeTemplate).filter(Boolean)]);
+const providedTemplateGroups=[['Élèves ambassadeurs','ambassador-',ambassadorTemplates],...collegeCollections];
 const savedTemplates=readLocal('templates',[]);
 let templates=Array.isArray(savedTemplates) ? savedTemplates.map(normalizeTemplate).filter(Boolean) : [];
 const savedFavorites=readLocal('favorites',[]);
@@ -1674,21 +2709,19 @@ function normalizeTemplate(raw) {
 }
 function selectedTemplate() {
   const value=$('templateList').value;
-  return value.startsWith('ambassador-')
-    ? ambassadorTemplates[Number(value.slice('ambassador-'.length))]
-    : templates[value];
+  if (/^\d+$/.test(value)) return templates[Number(value)];
+  const group=providedTemplateGroups.find(([,prefix])=>value.startsWith(prefix));
+  return group?.[2][Number(value.slice(group[1].length))];
 }
 function renderTemplateGallery() {
   const panel=$('templatePreviews');
+  const opened=new Set(Array.from(panel.querySelectorAll('details[open]'),element=>element.dataset.group));
+  const firstRender=!panel.children.length;
   panel.replaceChildren();
   if (!$('templateGallery').open) return;
-  for (const [label,items,prefix] of [
-    ['Élèves ambassadeurs',ambassadorTemplates,'ambassador-'],
-    ['Mes modèles',templates,'personal-']
-  ]) {
+  for (const [label,prefix,items] of [...providedTemplateGroups,['Mes modèles','',templates]]) {
     if (!items.length) continue;
-    const heading=document.createElement('h3');
-    heading.className='template-gallery-title';
+    const heading=document.createElement('summary');
     heading.textContent=label;
     const list=document.createElement('ul');
     list.className='template-grid';
@@ -1699,21 +2732,24 @@ function renderTemplateGallery() {
       button.className='template-card';
       button.setAttribute('aria-label','Ouvrir « '+template.name+' »');
       const span=template.badge.cut+2;
-      button.innerHTML=`<svg aria-hidden="true" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(template.badge,'gallery-'+prefix+index)}</svg>`;
+      button.innerHTML=`<svg aria-hidden="true" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(template.badge,'gallery-'+(prefix || 'personal-')+index)}</svg>`;
       const name=document.createElement('span');
       name.textContent=template.name;
       const size=document.createElement('small');
       size.textContent=`Ø ${template.badge.face} mm`;
       button.append(name,size);
       button.addEventListener('click',()=>{
-        $('templateList').value=prefix==='personal-' ? String(index) : prefix+index;
+        $('templateList').value=prefix+index;
         syncTemplateActions();
         openSelectedTemplate();
       });
       row.append(button);
       list.append(row);
     }
-    const group=document.createElement('div');
+    const group=document.createElement('details');
+    group.className='group template-gallery-group';
+    group.dataset.group=prefix;
+    group.open=opened.has(prefix) || (firstRender && prefix==='ambassador-');
     group.append(heading,list);
     panel.append(group);
   }
@@ -1723,7 +2759,7 @@ $('templateGallery').addEventListener('toggle',renderTemplateGallery);
 function syncTemplateActions() {
   const hasSelection=Boolean(selectedTemplate());
   $('openTemplate').disabled=$('copyTemplate').disabled=!hasSelection;
-  $('removeTemplate').disabled=!hasSelection || $('templateList').value.startsWith('ambassador-');
+  $('removeTemplate').disabled=!hasSelection || !/^\d+$/.test($('templateList').value);
 }
 function refreshTemplates(selected='') {
   const options=$('templateList');
@@ -1734,7 +2770,7 @@ function refreshTemplates(selected='') {
     return folder;
   };
   options.replaceChildren(new Option('Sélectionner un modèle',''),
-    group('Élèves ambassadeurs',ambassadorTemplates,'ambassador-'));
+    ...providedTemplateGroups.map(([label,prefix,items])=>group(label,items,prefix)));
   if (templates.length) options.append(group('Mes modèles',templates));
   options.value=selected;
   syncTemplateActions();
