@@ -76,6 +76,12 @@ button:disabled { opacity: .48; cursor: default; }
 #icons { display: grid; grid-template-columns: repeat(auto-fill,minmax(43px,1fr)); gap: 5px; max-height: 205px; overflow: auto; padding: 3px; }
 #icons button { display: grid; place-items: center; padding: 4px; }
 #icons svg { width: 25px; height: 25px; }
+.template-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(112px,1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.template-grid li { min-width: 0; }
+.template-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; padding: 8px 5px; overflow-wrap: anywhere; }
+.template-card svg { display: block; width: min(100%,104px); height: auto; margin: auto; }
+.template-card small { color: var(--muted); font-weight: 500; }
+.template-gallery-title { margin: 5px 0 7px; }
 .editor-actions { padding-top: 12px; border-top: 1px solid var(--line); }
 .editor-actions label { flex: 0 1 124px; }
 #queue { list-style: none; margin: 12px 0 0; padding: 0; max-height: 360px; overflow: auto; }
@@ -189,7 +195,9 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
 </section>
 </div>
 <div id="workspace-library" class="library-grid" hidden>
-<section class="panel stack"><h2>Modèles réutilisables</h2><label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
+<section class="panel stack"><h2>Modèles réutilisables</h2>
+<details class="group" id="templateGallery"><summary>Voir les aperçus des badges</summary><div id="templatePreviews" class="stack"></div></details>
+<label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
 <div class="row"><button type="button" id="saveTemplate">Enregistrer</button><button type="button" id="exportTemplate">Exporter le modèle JSON</button></div>
 <label>Choisir un modèle<select id="templateList"></select></label>
 <div class="row"><button type="button" id="openTemplate">Ouvrir</button><button type="button" id="copyTemplate">Dupliquer</button><button type="button" id="removeTemplate">Retirer</button></div>
@@ -1670,6 +1678,53 @@ function selectedTemplate() {
     ? ambassadorTemplates[Number(value.slice('ambassador-'.length))]
     : templates[value];
 }
+function renderTemplateGallery() {
+  const panel=$('templatePreviews');
+  panel.replaceChildren();
+  if (!$('templateGallery').open) return;
+  for (const [label,items,prefix] of [
+    ['Élèves ambassadeurs',ambassadorTemplates,'ambassador-'],
+    ['Mes modèles',templates,'personal-']
+  ]) {
+    if (!items.length) continue;
+    const heading=document.createElement('h3');
+    heading.className='template-gallery-title';
+    heading.textContent=label;
+    const list=document.createElement('ul');
+    list.className='template-grid';
+    for (const [index,template] of items.entries()) {
+      const row=document.createElement('li');
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='template-card';
+      button.setAttribute('aria-label','Ouvrir « '+template.name+' »');
+      const span=template.badge.cut+2;
+      button.innerHTML=`<svg aria-hidden="true" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(template.badge,'gallery-'+prefix+index)}</svg>`;
+      const name=document.createElement('span');
+      name.textContent=template.name;
+      const size=document.createElement('small');
+      size.textContent=`Ø ${template.badge.face} mm`;
+      button.append(name,size);
+      button.addEventListener('click',()=>{
+        $('templateList').value=prefix==='personal-' ? String(index) : prefix+index;
+        syncTemplateActions();
+        openSelectedTemplate();
+      });
+      row.append(button);
+      list.append(row);
+    }
+    const group=document.createElement('div');
+    group.append(heading,list);
+    panel.append(group);
+  }
+  if (!panel.children.length) panel.textContent='Aucun modèle disponible.';
+}
+$('templateGallery').addEventListener('toggle',renderTemplateGallery);
+function syncTemplateActions() {
+  const hasSelection=Boolean(selectedTemplate());
+  $('openTemplate').disabled=$('copyTemplate').disabled=!hasSelection;
+  $('removeTemplate').disabled=!hasSelection || $('templateList').value.startsWith('ambassador-');
+}
 function refreshTemplates(selected='') {
   const options=$('templateList');
   const group=(label,items,prefix='')=>{
@@ -1682,9 +1737,8 @@ function refreshTemplates(selected='') {
     group('Élèves ambassadeurs',ambassadorTemplates,'ambassador-'));
   if (templates.length) options.append(group('Mes modèles',templates));
   options.value=selected;
-  const hasSelection=Boolean(selectedTemplate());
-  $('openTemplate').disabled=$('copyTemplate').disabled=!hasSelection;
-  $('removeTemplate').disabled=!hasSelection || options.value.startsWith('ambassador-');
+  syncTemplateActions();
+  if ($('templateGallery').open) renderTemplateGallery();
 }
 function saveTemplate(template) {
   const next=[...templates,template];
@@ -1699,20 +1753,23 @@ function currentTemplate() {
   const name=$('templateName').value.trim() || entry.title.trim() || 'Badge';
   return {version:1,name,badge:entry};
 }
-$('templateList').addEventListener('change',()=>refreshTemplates($('templateList').value));
+$('templateList').addEventListener('change',syncTemplateActions);
 $('saveTemplate').addEventListener('click',()=>{
   const template=currentTemplate();
   if (template && saveTemplate(template)) $('status').textContent='Modèle enregistré dans ce navigateur.';
 });
-$('openTemplate').addEventListener('click',()=>{
+function openSelectedTemplate() {
   const template=selectedTemplate();
   if (!template) return;
   endEdit();
   loadEntry(template.badge);
   $('templateName').value=template.name;
   showWorkspace('create');
+  $('textOptions').open=true;
+  $('title').focus();
   $('status').textContent='Modèle ouvert dans l’éditeur.';
-});
+}
+$('openTemplate').addEventListener('click',openSelectedTemplate);
 $('copyTemplate').addEventListener('click',()=>{
   const template=selectedTemplate();
   if (!template) return;
