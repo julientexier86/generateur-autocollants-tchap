@@ -7,6 +7,10 @@
 header{background:#123d3a;color:white;padding:28px max(5vw,20px)}
 h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-.045em}header p{color:#d7e9e2}
 main{width:min(1240px,94%);margin:24px auto;display:grid;grid-template-columns: minmax(290px,1fr) minmax(290px,1.35fr);gap:20px;align-items:start}
+.preview.drop-active{outline:2px dashed var(--accent);outline-offset:-4px;background:#d4ede4}
+.preview.has-image svg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.preview.is-moving svg{cursor:grabbing}
+.image-help{margin-top:-6px;margin-bottom:10px}
 section{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}h2{font-size:20px;margin-bottom:12px}
 .stack,.row{display:flex;gap:12px}.stack{flex-direction:column}.row{flex-wrap:wrap;align-items:end}.row>label{flex:1;min-width:115px}label{display:block;font-weight:650}label span,.hint{font-weight:400;color:var(--muted);font-size:13px}
 input,select,button{font:inherit}input:not([type=checkbox]),select{display:block;width:100%;margin-top:4px;padding:7px 9px;border:1px solid #aebfbe;border-radius:8px;background:white;color:var(--ink);min-height:39px}input[type=color]{padding:4px}input[type=range]{padding:0}
@@ -36,14 +40,16 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <details open><summary>Pictogrammes Tchap</summary>
 <div class="row"><label>Collection<select id="category"><option value="">Toutes</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
 <div id="icons"></div></details>
-<details><summary>Importer une image</summary>
+<details id="imageOptions"><summary>Importer une image</summary>
 <label>Image (PNG, JPEG ou WebP)<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Cadrage<select id="imageMode"><option value="cover">Plein cercle</option><option value="contain">Logo entier</option></select></label>
 <div class="row"><label>Agrandissement<input type="range" id="zoom" min="1" max="4" step=".05" value="1"></label><label>Position horizontale<input type="range" id="x" min="-50" max="50" value="0"></label><label>Position verticale<input type="range" id="y" min="-50" max="50" value="0"></label></div>
-<button type="button" id="clearImage">Retirer l’image</button></details>
+<button type="button" id="resetImage">Recentrer</button> <button type="button" id="clearImage">Retirer l’image</button></details>
 <div class="row"><label>Exemplaires<input type="number" id="qty" min="1" max="100" value="8" required></label><button class="primary" id="add">Ajouter à la planche</button><button type="button" id="cancel" hidden>Annuler la modification</button></div>
 </form>
 </section>
-<section><h2>Aperçu du badge</h2><div class="preview" id="preview"></div>
+<section><h2>Aperçu du badge</h2><div class="preview" id="preview" aria-describedby="imageHelp"></div>
+<p class="hint image-help" id="imageHelp">Déposez une image sur le badge ou utilisez « Importer une image ».</p>
 <p class="hint">Les pointillés délimitent la face finie et la zone conseillée pour le texte. Seul le trait de découpe extérieur est imprimé.</p>
 <h2 style="margin-top:18px">Planche A4</h2>
 <ul id="queue"></ul><div id="count" class="hint"></div>
@@ -564,8 +570,9 @@ ICON_OPTIONS.push({
 
 const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
-const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y'];
+const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode'];
 const queue = [];
+let imageDrag = null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const normal = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -613,13 +620,15 @@ function badge(entry,id,preview=false) {
   const {face,cut,bg,fg,title,subtitle} = entry;
   const scale = face / 100;
   const hasIcon = !!entry.icon && !entry.image;
-  const imageSize = cut * Number(entry.zoom);
+  const logo = entry.imageMode === 'contain';
+  const imageSize = (logo ? face * .58 : cut) * Number(entry.zoom);
+  const alignment = logo ? 'meet' : 'slice';
   const titleY = hasIcon ? (subtitle ? 14 : 21) : (subtitle ? 0 : 6);
   const iconY = title || subtitle ? -34 : -19;
   return `<defs><clipPath id="${id}"><circle r="${cut/2}"/></clipPath></defs>
     <g clip-path="url(#${id})">
     <circle r="${cut/2}" fill="${bg}"/>
-    ${entry.image ? `<image href="${entry.image}" x="${-imageSize/2+cut*entry.x/100}" y="${-imageSize/2+cut*entry.y/100}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid slice"/>` : ''}
+    ${entry.image ? `<image href="${entry.image}" x="${-imageSize/2+cut*entry.x/100}" y="${-imageSize/2+cut*entry.y/100}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid ${alignment}"/>` : ''}
     <g transform="scale(${scale})">
     ${hasIcon ? `<g transform="translate(-18 ${iconY}) scale(.30)">${iconMarkup(entry.icon,fg)}</g>` : ''}
     ${textLine(title,titleY,72,17,fg,800)}
@@ -632,6 +641,11 @@ function showBadge() {
   const valid = entry.face >= 10 && entry.cut >= entry.face && entry.cut <= 184;
   const safe = valid ? entry : {...entry,face:32,cut:44};
   const span = safe.cut + 3;
+  $('preview').classList.toggle('has-image',Boolean(image));
+  $('imageHelp').textContent = image
+    ? 'Faites glisser l’image sur le badge pour la repositionner.'
+    : 'Déposez une image sur le badge ou utilisez « Importer une image ».';
+  $('resetImage').disabled = $('clearImage').disabled = !image;
   $('preview').innerHTML = `<svg role="img" aria-label="Aperçu du badge" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(safe,'previewClip',true)}</svg>`;
 }
 function paginate(entries) {
@@ -698,8 +712,12 @@ $('editor').addEventListener('input',event=>{
   $('cut').setCustomValidity('');
   showBadge();
 });
-$('file').addEventListener('change',async()=>{
-  const file=$('file').files[0];
+function centerImage() {
+  $('zoom').value=1;
+  $('x').value=0;
+  $('y').value=0;
+}
+async function importImage(file) {
   const job=++imageJob;
   if (!file) return;
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size>20*1024*1024) {
@@ -719,13 +737,71 @@ $('file').addEventListener('change',async()=>{
     canvas.height=Math.max(1,Math.round(source.height*ratio));
     canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
     image=canvas.toDataURL('image/webp',.94);
-    $('zoom').value=1; $('x').value=0; $('y').value=0;
+    centerImage();
+    $('imageOptions').open=true;
     $('status').textContent='Image importée.';
     showBadge();
   } catch {
     if (job===imageJob) $('status').textContent='Cette image ne peut pas être ouverte.';
   } finally { URL.revokeObjectURL(url); }
+}
+$('file').addEventListener('change',()=>importImage($('file').files[0]));
+$('resetImage').addEventListener('click',()=>{ centerImage(); showBadge(); });
+$('imageMode').addEventListener('change',()=>{ centerImage(); showBadge(); });
+
+const preview = $('preview');
+let dragDepth = 0;
+preview.addEventListener('dragenter',event=>{
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  dragDepth++;
+  preview.classList.add('drop-active');
 });
+preview.addEventListener('dragover',event=>{
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect='copy';
+});
+preview.addEventListener('dragleave',()=>{
+  dragDepth=Math.max(0,dragDepth-1);
+  if (!dragDepth) preview.classList.remove('drop-active');
+});
+preview.addEventListener('drop',event=>{
+  event.preventDefault();
+  dragDepth=0;
+  preview.classList.remove('drop-active');
+  $('file').value='';
+  importImage(event.dataTransfer.files[0]);
+});
+preview.addEventListener('pointerdown',event=>{
+  const svg=event.target.closest('svg');
+  if (!image || !svg || event.button!==0 || imageDrag) return;
+  const cut=current().cut;
+  if (cut<10 || cut>184 || !Number.isFinite(cut)) return;
+  const mmPerPixel=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
+  imageDrag={
+    id:event.pointerId,startX:event.clientX,startY:event.clientY,
+    x:Number($('x').value),y:Number($('y').value),percentPerPixel:100*mmPerPixel/cut
+  };
+  preview.setPointerCapture(event.pointerId);
+  preview.classList.add('is-moving');
+});
+preview.addEventListener('pointermove',event=>{
+  if (imageDrag?.id!==event.pointerId) return;
+  const {startX,startY,x,y,percentPerPixel}=imageDrag;
+  const clamp=value=>Math.max(-50,Math.min(50,Math.round(value)));
+  $('x').value=clamp(x+(event.clientX-startX)*percentPerPixel);
+  $('y').value=clamp(y+(event.clientY-startY)*percentPerPixel);
+  showBadge();
+});
+function endImageDrag(event) {
+  if (imageDrag?.id!==event.pointerId) return;
+  imageDrag=null;
+  preview.classList.remove('is-moving');
+}
+preview.addEventListener('pointerup',endImageDrag);
+preview.addEventListener('pointercancel',endImageDrag);
+preview.addEventListener('lostpointercapture',endImageDrag);
 $('clearImage').addEventListener('click',()=>{ image=''; imageJob++; $('file').value=''; showBadge(); });
 $('editor').addEventListener('submit',event=>{
   event.preventDefault();
