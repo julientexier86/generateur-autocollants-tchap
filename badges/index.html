@@ -39,6 +39,15 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <div id="ringOptions" hidden>
 <label>Texte circulaire<input id="ringText" maxlength="115" placeholder="Ex. Collège Jean Jaurès"></label>
 <label><input type="checkbox" id="ringRepeat" checked> Répéter le texte sur tout le tour</label>
+<details id="ringSettings"><summary>Position et taille</summary>
+<div class="row">
+<label>Diamètre du cercle <output id="ringDiameterValue" for="ringRadius"></output><input type="range" id="ringRadius" min="22" max="43" value="37"></label>
+<label>Taille des lettres<input type="range" id="ringSize" min="4" max="13" step=".5" value="8"></label>
+<label>Rotation <output id="ringAngleValue" for="ringAngle"></output><input type="range" id="ringAngle" min="-180" max="180" value="0"></label>
+<label>Taille du motif central <output id="centerSizeValue" for="centerSize"></output><input type="range" id="centerSize" min="30" max="100" value="72"></label>
+</div>
+<button type="button" id="resetRing">Réinitialiser les réglages</button>
+</details>
 </div>
 <div class="row"><label>Fond<input type="color" id="bg" value="#08635a"></label><label>Texte et pictogramme<input type="color" id="fg" value="#ffffff"></label></div>
 <details open><summary>Pictogrammes Tchap</summary>
@@ -574,7 +583,7 @@ ICON_OPTIONS.push({
 
 const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
-const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText'];
+const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize'];
 const queue = [];
 let imageDrag = null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
@@ -624,32 +633,33 @@ const ringMinDiameter = 58;
 function circularText(entry,id) {
   const value = entry.ringText.trim();
   if (entry.face < ringMinDiameter || !value) return '';
-  const radius = 37;
+  const radius = Number(entry.ringRadius);
   const length = 2*Math.PI*radius;
-  const fontSize = 8;
+  const fontSize = Math.min(Number(entry.ringSize),47-radius);
   measure.font = '750 100px system-ui';
   const width = text => measure.measureText(text).width*fontSize/100;
   const separator = '  ·  ';
   const repeats = entry.ringRepeat
-    ? Math.max(1,Math.min(8,Math.floor(length/width(value+separator))))
+    ? Math.max(1,Math.min(8,Math.floor((length-10)/width(value+separator))))
     : 1;
   const text = Array(repeats).fill(value).join(separator);
   const size = Math.min(fontSize,fontSize*(length-10)/width(text));
   const spacing = repeats>1 ? `textLength="${length-width(separator)}" lengthAdjust="spacing"` : '';
-  return `<path id="ring-${id}" d="M0 ${radius} A${radius} ${radius} 0 1 1 0 ${-radius} A${radius} ${radius} 0 1 1 0 ${radius}" fill="none"/>
-    <text fill="${entry.fg}" font-family="system-ui,sans-serif" font-weight="750" font-size="${size}" text-anchor="middle" xml:space="preserve"><textPath href="#ring-${id}" startOffset="50%" ${spacing}>${esc(text)}</textPath></text>`;
+  return `<g transform="rotate(${entry.ringAngle})"><path id="ring-${id}" d="M0 ${radius} A${radius} ${radius} 0 1 1 0 ${-radius} A${radius} ${radius} 0 1 1 0 ${radius}" fill="none"/>
+    <text fill="${entry.fg}" font-family="system-ui,sans-serif" font-weight="750" font-size="${size}" text-anchor="middle" xml:space="preserve"><textPath href="#ring-${id}" startOffset="50%" ${spacing}>${esc(text)}</textPath></text></g>`;
 }
 function badge(entry,id,preview=false) {
   const {face,cut,bg,fg,title,subtitle} = entry;
   const scale = face / 100;
   const hasIcon = !!entry.icon && !entry.image;
   const logo = entry.imageMode === 'contain';
-  const imageSize = (logo ? face * .58 : cut) * Number(entry.zoom);
+  const ring = circularText(entry,id);
+  const centerScale = ring ? Number(entry.centerSize)/100 : 1;
+  const logoScale = centerScale/.72;
+  const imageSize = (logo ? face * .58 * (ring ? logoScale : 1) : cut) * Number(entry.zoom);
   const alignment = logo ? 'meet' : 'slice';
   const titleY = hasIcon ? (subtitle ? 14 : 21) : (subtitle ? 0 : 6);
   const iconY = title || subtitle ? -34 : -19;
-  const ring = circularText(entry,id);
-  const centerScale = ring ? .72 : 1;
   return `<defs><clipPath id="${id}"><circle r="${cut/2}"/></clipPath></defs>
     <g clip-path="url(#${id})">
     <circle r="${cut/2}" fill="${bg}"/>
@@ -659,11 +669,15 @@ function badge(entry,id,preview=false) {
     ${textLine(title,titleY,72,17,fg,800)}
     ${textLine(subtitle,titleY+12,62,9,fg,650)}
     </g></g></g><circle r="${cut/2}" fill="none" stroke="#262626" stroke-width=".2"/>
-    ${preview ? `<g fill="none" stroke="${fg}" stroke-opacity=".85" stroke-width=".23" stroke-dasharray=".8 .65"><circle r="${face/2}"/><circle r="${face*(ring ? .29 : .41)}"/></g>` : ''}`;
+    ${preview ? `<g fill="none" stroke="${fg}" stroke-opacity=".85" stroke-width=".23" stroke-dasharray=".8 .65"><circle r="${face/2}"/><circle r="${face*.41*centerScale}"/></g>` : ''}`;
 }
 function showBadge() {
   const entry = current();
   $('ringOptions').hidden = entry.face < ringMinDiameter;
+  const diameter = entry.face * Number(entry.ringRadius) / 50;
+  $('ringDiameterValue').value = `${diameter.toLocaleString('fr-FR',{maximumFractionDigits:1})} mm`;
+  $('ringAngleValue').value = `${entry.ringAngle}°`;
+  $('centerSizeValue').value = `${entry.centerSize} %`;
   const valid = entry.face >= 10 && entry.cut >= entry.face && entry.cut <= 184;
   const safe = valid ? entry : {...entry,face:32,cut:44};
   const span = safe.cut + 3;
@@ -773,6 +787,10 @@ async function importImage(file) {
 }
 $('file').addEventListener('change',()=>importImage($('file').files[0]));
 $('resetImage').addEventListener('click',()=>{ centerImage(); showBadge(); });
+$('resetRing').addEventListener('click',()=>{
+  for (const id of ['ringRadius','ringSize','ringAngle','centerSize']) $(id).value=$(id).defaultValue;
+  showBadge();
+});
 $('imageMode').addEventListener('change',()=>{ centerImage(); showBadge(); });
 
 const preview = $('preview');
