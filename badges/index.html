@@ -27,10 +27,15 @@ button,input,select,textarea { font: inherit; }
 button,summary { cursor: pointer; }
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .shell { width: min(1190px, calc(100% - 48px)); margin-inline: auto; }
-header { background: var(--accent-dark); color: #fffefa; }
-.brand { display: flex; align-items: center; gap: 20px; padding-block: 27px 24px; }
-.brand-mark { width: 54px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; flex: none; background: #d8e6d7; color: var(--accent-dark); font-size: 1.55rem; font-weight: 800; }
-header p { color: #d8e6d7; margin-top: 6px; }
+header {
+  background: radial-gradient(ellipse at 18% 0%, #285649, transparent 62%), #143c32;
+  color: #fffaf0;
+  border-bottom: 1px solid #ac8b52;
+}
+.brand { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 29px); padding-block: 25px; }
+.brand-mark { display: block; width: clamp(62px, 9vw, 92px); height: auto; flex: none; }
+header h1 { font-weight: 600; }
+header p { color: #dce5da; margin-top: 7px; }
 nav { background: var(--white); border-bottom: 1px solid var(--line); }
 .nav-inner { display: flex; gap: 6px; padding-block: 9px; }
 .nav-inner button { border-color: transparent; padding: 8px 16px; }
@@ -99,7 +104,7 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
   .preview { min-height: 145px; }
   .preview svg { width: min(180px,100%); }
   .brand { padding-block: 18px; gap: 12px; }
-  .brand-mark { width: 40px; }
+  .brand-mark { width: 54px; }
   .nav-inner button { flex: 1; font-size: .88rem; padding-inline: 3px; }
 }
 @page { size: A4 portrait; margin: 0; }
@@ -112,7 +117,18 @@ body[data-workspace="print"] #print:not(:empty) { display: block; }
 }
 </style></head>
 <body data-workspace="create">
-<header><div class="shell brand"><span class="brand-mark" aria-hidden="true">A</span><div><h1>Atelier badges</h1><p>Composez vos badges et imprimez leurs disques de découpe sur A4.</p></div></div></header>
+<header><div class="shell brand"><svg class="brand-mark" width="92" height="92" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+  <circle cx="48" cy="48" r="44" fill="#173c33" stroke="#e6c885" stroke-width="1.25"/>
+  <circle cx="48" cy="48" r="39.5" fill="none" stroke="#cca964" stroke-width=".55"/>
+  <g fill="#e6c885">
+    <path d="M48 5l2 4-2 4-2-4zm0 78 2 4-2 4-2-4zM5 48l4-2 4 2-4 2zm78 0 4-2 4 2-4 2z"/>
+    <path d="M45 24h7l17 43c1.2 3.2 3 4.7 6.5 5v2H55v-2c4.8-.5 6-1.6 4.6-5.3L55.8 57H37.6l-3.7 9.6c-1.5 4 .3 5.2 5 5.4v2H22v-2c3.9-.4 5.9-2 7.3-5.7L45 24zm1.8 9.8L39 53.5h15.4z"/>
+  </g>
+  <g fill="none" stroke="#e6c885" stroke-width="1.15" stroke-linecap="round">
+    <path d="M29 24c-4-.7-7 1.5-7 5.5 0 3.6 3.3 5.4 6 4.1 2.7-1.3 2.2-4.9-.2-5.6m39-4c4-.7 7 1.5 7 5.5 0 3.6-3.3 5.4-6 4.1-2.7-1.3-2.2-4.9.2-5.6"/>
+    <path d="M17 56c-.8-5.7 2-10.2 6.9-11.4C29 43.4 32.6 47 31 51c-1 2.5-3.9 3.6-6 2.2m54 2.8c.8-5.7-2-10.2-6.9-11.4C67 43.4 63.4 47 65 51c1 2.5 3.9 3.6 6 2.2"/>
+  </g>
+</svg><div><h1>Atelier badges</h1><p>Composez vos badges et imprimez leurs disques de découpe sur A4.</p></div></div></header>
 <nav aria-label="Espaces de l’atelier"><div class="shell nav-inner" id="workspaces">
 <button type="button" data-workspace="create" aria-controls="workspace-create" aria-current="page">Créer</button>
 <button type="button" data-workspace="library" aria-controls="workspace-library">Réutiliser</button>
