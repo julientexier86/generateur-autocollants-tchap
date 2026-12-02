@@ -36,6 +36,10 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <p class="hint">Diamètre papier indicatif. Mesurez un disque fourni avec votre matrice et ajustez ce champ.</p>
 <label>Texte principal<input id="title" maxlength="36" value="Équipe radio"></label>
 <label>Sous-titre<input id="subtitle" maxlength="48" value="Collège Jean Jaurès"></label>
+<div id="ringOptions" hidden>
+<label>Texte circulaire<input id="ringText" maxlength="115" placeholder="Ex. Collège Jean Jaurès"></label>
+<label><input type="checkbox" id="ringRepeat" checked> Répéter le texte sur tout le tour</label>
+</div>
 <div class="row"><label>Fond<input type="color" id="bg" value="#08635a"></label><label>Texte et pictogramme<input type="color" id="fg" value="#ffffff"></label></div>
 <details open><summary>Pictogrammes Tchap</summary>
 <div class="row"><label>Collection<select id="category"><option value="">Toutes</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
@@ -570,7 +574,7 @@ ICON_OPTIONS.push({
 
 const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
-const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode'];
+const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText'];
 const queue = [];
 let imageDrag = null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
@@ -599,7 +603,7 @@ function drawIcons() {
 }
 function current() {
   const values = Object.fromEntries(fields.map(id => [id,$(id).value]));
-  return {...values,face:Number(values.format === 'custom' ? values.face : values.format),cut:Number(values.cut),qty:Number(values.qty),icon,image};
+  return {...values,face:Number(values.format === 'custom' ? values.face : values.format),cut:Number(values.cut),qty:Number(values.qty),ringRepeat:$('ringRepeat').checked,icon,image};
 }
 function syncFormat() {
   const custom = $('format').value === 'custom';
@@ -616,6 +620,25 @@ function textLine(value, y, limit, maxSize, color, weight) {
   const size = Math.min(maxSize, limit * 100 / Math.max(1,measure.measureText(value).width));
   return `<text x="0" y="${y}" fill="${color}" font-family="system-ui,sans-serif" font-weight="${weight}" font-size="${size}" text-anchor="middle">${esc(value)}</text>`;
 }
+const ringMinDiameter = 58;
+function circularText(entry,id) {
+  const value = entry.ringText.trim();
+  if (entry.face < ringMinDiameter || !value) return '';
+  const radius = 37;
+  const length = 2*Math.PI*radius;
+  const fontSize = 8;
+  measure.font = '750 100px system-ui';
+  const width = text => measure.measureText(text).width*fontSize/100;
+  const separator = '  ·  ';
+  const repeats = entry.ringRepeat
+    ? Math.max(1,Math.min(8,Math.floor(length/width(value+separator))))
+    : 1;
+  const text = Array(repeats).fill(value).join(separator);
+  const size = Math.min(fontSize,fontSize*(length-10)/width(text));
+  const spacing = repeats>1 ? `textLength="${length-width(separator)}" lengthAdjust="spacing"` : '';
+  return `<path id="ring-${id}" d="M0 ${radius} A${radius} ${radius} 0 1 1 0 ${-radius} A${radius} ${radius} 0 1 1 0 ${radius}" fill="none"/>
+    <text fill="${entry.fg}" font-family="system-ui,sans-serif" font-weight="750" font-size="${size}" text-anchor="middle" xml:space="preserve"><textPath href="#ring-${id}" startOffset="50%" ${spacing}>${esc(text)}</textPath></text>`;
+}
 function badge(entry,id,preview=false) {
   const {face,cut,bg,fg,title,subtitle} = entry;
   const scale = face / 100;
@@ -625,19 +648,22 @@ function badge(entry,id,preview=false) {
   const alignment = logo ? 'meet' : 'slice';
   const titleY = hasIcon ? (subtitle ? 14 : 21) : (subtitle ? 0 : 6);
   const iconY = title || subtitle ? -34 : -19;
+  const ring = circularText(entry,id);
+  const centerScale = ring ? .72 : 1;
   return `<defs><clipPath id="${id}"><circle r="${cut/2}"/></clipPath></defs>
     <g clip-path="url(#${id})">
     <circle r="${cut/2}" fill="${bg}"/>
     ${entry.image ? `<image href="${entry.image}" x="${-imageSize/2+cut*entry.x/100}" y="${-imageSize/2+cut*entry.y/100}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid ${alignment}"/>` : ''}
-    <g transform="scale(${scale})">
+    <g transform="scale(${scale})">${ring}<g transform="scale(${centerScale})">
     ${hasIcon ? `<g transform="translate(-18 ${iconY}) scale(.30)">${iconMarkup(entry.icon,fg)}</g>` : ''}
     ${textLine(title,titleY,72,17,fg,800)}
     ${textLine(subtitle,titleY+12,62,9,fg,650)}
-    </g></g><circle r="${cut/2}" fill="none" stroke="#262626" stroke-width=".2"/>
-    ${preview ? `<g fill="none" stroke="${fg}" stroke-opacity=".85" stroke-width=".23" stroke-dasharray=".8 .65"><circle r="${face/2}"/><circle r="${face*.41}"/></g>` : ''}`;
+    </g></g></g><circle r="${cut/2}" fill="none" stroke="#262626" stroke-width=".2"/>
+    ${preview ? `<g fill="none" stroke="${fg}" stroke-opacity=".85" stroke-width=".23" stroke-dasharray=".8 .65"><circle r="${face/2}"/><circle r="${face*(ring ? .29 : .41)}"/></g>` : ''}`;
 }
 function showBadge() {
   const entry = current();
+  $('ringOptions').hidden = entry.face < ringMinDiameter;
   const valid = entry.face >= 10 && entry.cut >= entry.face && entry.cut <= 184;
   const safe = valid ? entry : {...entry,face:32,cut:44};
   const span = safe.cut + 3;
@@ -826,6 +852,7 @@ $('queue').addEventListener('click',event=>{
   const entry=queue[index];
   editing=index;
   for (const id of fields) $(id).value=entry[id];
+  $('ringRepeat').checked=entry.ringRepeat;
   icon=entry.icon; image=entry.image; imageJob++; $('file').value='';
   $('cut').setCustomValidity('');
   syncFormat(); drawIcons(); showBadge();
