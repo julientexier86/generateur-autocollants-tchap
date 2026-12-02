@@ -13,7 +13,7 @@ main{width:min(1240px,94%);margin:24px auto;display:grid;grid-template-columns: 
 .image-help{margin-top:-6px;margin-bottom:10px}
 section{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}h2{font-size:20px;margin-bottom:12px}
 .stack,.row{display:flex;gap:12px}.stack{flex-direction:column}.row{flex-wrap:wrap;align-items:end}.row>label{flex:1;min-width:115px}label{display:block;font-weight:650}label span,.hint{font-weight:400;color:var(--muted);font-size:13px}
-input,select,button{font:inherit}input:not([type=checkbox]),select{display:block;width:100%;margin-top:4px;padding:7px 9px;border:1px solid #aebfbe;border-radius:8px;background:white;color:var(--ink);min-height:39px}input[type=color]{padding:4px}input[type=range]{padding:0}
+input,select,textarea,button{font:inherit}textarea{display:block;width:100%;min-height:110px;margin-top:4px;padding:8px;border:1px solid #aebfbe;border-radius:8px;resize:vertical}.features{margin-top:16px}.features>div,.features>p,.features>label{margin-top:9px}input:not([type=checkbox]),select{display:block;width:100%;margin-top:4px;padding:7px 9px;border:1px solid #aebfbe;border-radius:8px;background:white;color:var(--ink);min-height:39px}input[type=color]{padding:4px}input[type=range]{padding:0}
 button{border:1px solid var(--accent);border-radius:8px;padding:8px 13px;background:white;color:var(--accent);font-weight:700;cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--accent);color:white}button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cb7e23;outline-offset:2px}
 .preview{display:grid;place-items:center;background:#e7efec;border-radius:12px;padding:16px;margin-bottom:14px}.preview svg{width:min(260px,100%);height:auto;display:block}
@@ -37,13 +37,20 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <label>Texte principal<input id="title" maxlength="36" value="Équipe radio"></label>
 <label>Sous-titre<input id="subtitle" maxlength="48" value="Collège Jean Jaurès"></label>
 <div id="ringOptions" hidden>
+<label>Disposition du texte<select id="ringMode"><option value="circle">Cercle complet</option><option value="arcs">Arc supérieur et arc inférieur</option></select></label>
+<div id="circleFields">
 <label>Texte circulaire<input id="ringText" maxlength="115" placeholder="Ex. Collège Jean Jaurès"></label>
 <label><input type="checkbox" id="ringRepeat" checked> Répéter le texte sur tout le tour</label>
+</div>
+<div id="arcFields" hidden>
+<label>Arc supérieur<input id="arcTop" maxlength="70"></label>
+<label>Arc inférieur<input id="arcBottom" maxlength="70"></label>
+</div>
 <details id="ringSettings"><summary>Position et taille</summary>
 <div class="row">
 <label>Diamètre du cercle <output id="ringDiameterValue" for="ringRadius"></output><input type="range" id="ringRadius" min="22" max="43" value="37"></label>
 <label>Taille des lettres<input type="range" id="ringSize" min="4" max="13" step=".5" value="8"></label>
-<label>Rotation <output id="ringAngleValue" for="ringAngle"></output><input type="range" id="ringAngle" min="-180" max="180" value="0"></label>
+<label id="ringRotationLabel">Rotation <output id="ringAngleValue" for="ringAngle"></output><input type="range" id="ringAngle" min="-180" max="180" value="0"></label>
 <label>Taille du motif central <output id="centerSizeValue" for="centerSize"></output><input type="range" id="centerSize" min="30" max="100" value="72"></label>
 </div>
 <button type="button" id="resetRing">Réinitialiser les réglages</button>
@@ -51,8 +58,8 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 </div>
 <div class="row"><label>Fond<input type="color" id="bg" value="#08635a"></label><label>Texte et pictogramme<input type="color" id="fg" value="#ffffff"></label></div>
 <details open><summary>Pictogrammes Tchap</summary>
-<div class="row"><label>Collection<select id="category"><option value="">Toutes</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
-<div id="icons"></div></details>
+<div class="row"><label>Collection<select id="category"><option value="">Toutes</option><option value="favorites">Favoris</option></select></label><label>Rechercher<input type="search" id="search" placeholder="Post-it, micro…"></label></div>
+<div id="icons"></div><button type="button" id="toggleFavorite">Ajouter aux favoris</button><p class="hint" id="iconEmpty" hidden>Aucun pictogramme trouvé.</p></details>
 <details id="imageOptions"><summary>Importer une image</summary>
 <label>Image (PNG, JPEG ou WebP)<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
 <label>Cadrage<select id="imageMode"><option value="cover">Plein cercle</option><option value="contain">Logo entier</option></select></label>
@@ -60,12 +67,31 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <button type="button" id="resetImage">Recentrer</button> <button type="button" id="clearImage">Retirer l’image</button></details>
 <div class="row"><label>Exemplaires<input type="number" id="qty" min="1" max="100" value="8" required></label><button class="primary" id="add">Ajouter à la planche</button><button type="button" id="cancel" hidden>Annuler la modification</button></div>
 </form>
+<details class="features"><summary>Modèles réutilisables</summary>
+<label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
+<div class="row"><button type="button" id="saveTemplate">Enregistrer</button><button type="button" id="exportTemplate">Exporter le modèle JSON</button></div>
+<label>Modèles enregistrés<select id="templateList"></select></label>
+<div class="row"><button type="button" id="openTemplate">Ouvrir</button><button type="button" id="copyTemplate">Dupliquer</button><button type="button" id="removeTemplate">Retirer</button></div>
+<label>Importer un modèle JSON<input type="file" id="importTemplate" accept=".json,application/json"></label>
+</details>
+<details class="features"><summary>Série personnalisée</summary>
+<label>Prénoms et rôles<textarea id="seriesText" maxlength="80000" placeholder="Camille&#9;Présentation&#10;Lina&#9;Montage"></textarea></label>
+<p class="hint">Collez une ou deux colonnes depuis un tableur, sans en-tête. Vous pouvez aussi saisir « Prénom ; Rôle », une personne par ligne.</p>
+<label>Badge à vérifier<select id="seriesPick"></select></label>
+<div class="preview" id="seriesPreview" hidden></div>
+<p class="hint" id="seriesStatus" role="status"></p>
+<div class="row"><button type="button" id="addSeries" disabled>Ajouter la série à la planche</button></div>
+</details>
 </section>
 <section><h2>Aperçu du badge</h2><div class="preview" id="preview" aria-describedby="imageHelp"></div>
 <p class="hint image-help" id="imageHelp">Déposez une image sur le badge ou utilisez « Importer une image ».</p>
 <p class="hint">Les pointillés délimitent la face finie et la zone conseillée pour le texte. Seul le trait de découpe extérieur est imprimé.</p>
 <h2 style="margin-top:18px">Planche A4</h2>
 <label>Marge sur les quatre côtés (mm)<input type="number" id="sheetMargin" min="10" max="30" step="1" value="15" required></label>
+<details class="features"><summary>Réglages de la badgeuse</summary>
+<p class="hint">Mémorisez la marge A4 et le diamètre papier du format préréglé affiché dans l’éditeur.</p>
+<div class="row"><button type="button" id="saveMachine">Mémoriser les réglages</button><button type="button" id="resetMachine">Rétablir les réglages d’origine</button></div>
+</details>
 <ul id="queue"></ul><div id="count" class="hint"></div>
 <div class="row" style="margin-top:10px"><button type="button" class="primary" id="printBadges">Imprimer / PDF</button><button type="button" id="test">Imprimer un gabarit d’essai</button></div>
 <p class="hint" style="margin-top:10px">Dans la fenêtre d’impression, choisissez A4, taille réelle (100 %), et désactivez les en-têtes et pieds de page. Vérifiez le repère de 50 mm à la règle.</p>
@@ -622,12 +648,27 @@ ICON_OPTIONS.push({
 
 const $ = id => document.getElementById(id);
 const presets = {25:35,32:44,58:70};
-const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize'];
+const fields = ['format','face','cut','title','subtitle','bg','fg','qty','zoom','x','y','imageMode','ringText','ringRadius','ringSize','ringAngle','centerSize','ringMode','arcTop','arcBottom'];
 const queue = [];
 const pageWidth = 210;
 const pageHeight = 297;
 const cutStroke = .2;
-let sheetMargin = Number($('sheetMargin').value);
+const storedMachine=readLocal('machine',null);
+let machine={cuts:{},margin:15};
+if (Number.isInteger(storedMachine?.margin) && storedMachine.margin>=10 && storedMachine.margin<=30) {
+  machine.margin=storedMachine.margin;
+  for (const format of Object.keys(presets)) {
+    const cut=storedMachine.cuts?.[format];
+    if (Number.isFinite(cut) && cut>Number(format) && cut<=184) machine.cuts[format]=cut;
+  }
+}
+let sheetMargin=machine.margin;
+$('sheetMargin').value=sheetMargin;
+let templateJob=0;
+const savedTemplates=readLocal('templates',[]);
+let templates=Array.isArray(savedTemplates) ? savedTemplates.map(normalizeTemplate).filter(Boolean) : [];
+const savedFavorites=readLocal('favorites',[]);
+let favorites=new Set(Array.isArray(savedFavorites) ? savedFavorites.filter(id=>typeof id==='string' && Object.hasOwn(ICONS,id)) : []);
 const availableWidth = margin => pageWidth - 2*margin - cutStroke;
 let imageDrag = null;
 let icon = 'cartable', image = '', editing = -1, imageJob = 0, printTest = false;
@@ -640,9 +681,14 @@ function iconMarkup(id,color) {
   return `<g fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${(ICONS[id]||'').replaceAll('#fff',color)}</g>`;
 }
 function drawIcons() {
+  const category=$('category').value;
+  const query=normal($('search').value.trim());
   const options = [{id:'',label:'Sans pictogramme',category:''},...ICON_OPTIONS].filter(item =>
-    (!$('category').value || $('category').value === item.category) &&
-    normal(item.label).includes(normal($('search').value.trim())));
+    (!category || (category==='favorites' ? favorites.has(item.id) : category===item.category)) &&
+    normal(item.label).includes(query));
+  $('iconEmpty').hidden=options.length>0;
+  $('toggleFavorite').disabled=!icon || !!image;
+  $('toggleFavorite').textContent=favorites.has(icon) ? 'Retirer des favoris' : 'Ajouter aux favoris';
   $('icons').replaceChildren(...options.map(item => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -663,10 +709,10 @@ function syncFormat() {
   $('customLabel').hidden = !custom;
   $('face').disabled = !custom;
 }
-function validate(entry) {
+function validate(entry,checkMargin=true) {
   $('cut').setCustomValidity(entry.cut <= entry.face ? 'Le disque de papier doit dépasser le diamètre du badge fini.' : '');
   if (!$('editor').reportValidity()) return false;
-  if (entry.cut <= availableWidth(sheetMargin)) return true;
+  if (!checkMargin || entry.cut <= availableWidth(sheetMargin)) return true;
   $('status').textContent = 'Ce disque est trop large pour la marge A4 choisie.';
   $('sheetMargin').focus();
   return false;
@@ -678,9 +724,24 @@ function textLine(value, y, limit, maxSize, color, weight) {
   return `<text x="0" y="${y}" fill="${color}" font-family="system-ui,sans-serif" font-weight="${weight}" font-size="${size}" text-anchor="middle">${esc(value)}</text>`;
 }
 const ringMinDiameter = 58;
+function arcText(entry,id) {
+  const radius=Number(entry.ringRadius);
+  const fontSize=Math.min(Number(entry.ringSize),47-radius);
+  measure.font='750 100px system-ui';
+  return [[entry.arcTop,'top',1],[entry.arcBottom,'bottom',0]].map(([line,position,sweep])=>{
+    const value=line.trim();
+    if (!value) return '';
+    const size=Math.min(fontSize,(Math.PI*radius-8)*100/Math.max(1,measure.measureText(value).width));
+    const pathId=`arc-${position}-${id}`;
+    return `<path id="${pathId}" d="M${-radius} 0 A${radius} ${radius} 0 0 ${sweep} ${radius} 0" fill="none"/>
+      <text fill="${entry.fg}" font-family="system-ui,sans-serif" font-weight="750" font-size="${size}" text-anchor="middle"><textPath href="#${pathId}" startOffset="50%">${esc(value)}</textPath></text>`;
+  }).join('');
+}
 function circularText(entry,id) {
+  if (entry.face<ringMinDiameter) return '';
+  if (entry.ringMode==='arcs') return arcText(entry,id);
   const value = entry.ringText.trim();
-  if (entry.face < ringMinDiameter || !value) return '';
+  if (!value) return '';
   const radius = Number(entry.ringRadius);
   const length = 2*Math.PI*radius;
   const fontSize = Math.min(Number(entry.ringSize),47-radius);
@@ -722,6 +783,11 @@ function badge(entry,id,preview=false) {
 function showBadge() {
   const entry = current();
   $('ringOptions').hidden = entry.face < ringMinDiameter;
+  const arcs=entry.ringMode==='arcs';
+  $('arcFields').hidden=!arcs;
+  $('circleFields').hidden=arcs;
+  $('ringRotationLabel').hidden=arcs;
+  $('toggleFavorite').disabled=!icon || !!image;
   const diameter = entry.face * Number(entry.ringRadius) / 50;
   $('ringDiameterValue').value = `${diameter.toLocaleString('fr-FR',{maximumFractionDigits:1})} mm`;
   $('ringAngleValue').value = `${entry.ringAngle}°`;
@@ -735,6 +801,7 @@ function showBadge() {
     : 'Déposez une image sur le badge ou utilisez « Importer une image ».';
   $('resetImage').disabled = $('clearImage').disabled = !image;
   $('preview').innerHTML = `<svg role="img" aria-label="Aperçu du badge" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge(safe,'previewClip',true)}</svg>`;
+  if ($('seriesText').value.trim()) previewSeries();
 }
 function paginate(entries, margin) {
   const pages = [[]];
@@ -788,14 +855,23 @@ $('icons').addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
   icon=button.dataset.icon; image=''; imageJob++; $('file').value='';
-  for (const item of $('icons').children) item.setAttribute('aria-pressed',String(item===button));
+  drawIcons();
   showBadge();
+  Array.from($('icons').children).find(item=>item.dataset.icon===icon)?.focus();
 });
 $('category').addEventListener('change',drawIcons);
+$('toggleFavorite').addEventListener('click',()=>{
+  if (!icon || image) return;
+  const next=new Set(favorites);
+  if (next.has(icon)) next.delete(icon); else next.add(icon);
+  if (!writeLocal('favorites',Array.from(next))) return;
+  favorites=next;
+  drawIcons();
+});
 $('search').addEventListener('input',drawIcons);
 $('format').addEventListener('change',()=>{
   syncFormat();
-  if (presets[$('format').value]) $('cut').value=presets[$('format').value];
+  if (Object.hasOwn(presets,$('format').value)) $('cut').value=machine.cuts[$('format').value] ?? presets[$('format').value];
   $('cut').setCustomValidity('');
   showBadge();
 });
@@ -921,11 +997,7 @@ $('queue').addEventListener('click',event=>{
   }
   const entry=queue[index];
   editing=index;
-  for (const id of fields) $(id).value=entry[id];
-  $('ringRepeat').checked=entry.ringRepeat;
-  icon=entry.icon; image=entry.image; imageJob++; $('file').value='';
-  $('cut').setCustomValidity('');
-  syncFormat(); drawIcons(); showBadge();
+  loadEntry(entry);
   $('add').textContent='Enregistrer la modification'; $('cancel').hidden=false;
   $('title').focus();
 });
@@ -957,5 +1029,215 @@ $('test').addEventListener('click',()=>{
   window.print();
 });
 window.addEventListener('afterprint',()=>{ if (printTest) { printTest=false; renderQueue(); } });
+function loadEntry(entry) {
+  for (const id of fields) $(id).value=entry[id];
+  $('ringRepeat').checked=entry.ringRepeat;
+  icon=entry.icon;
+  image=entry.image;
+  imageJob++;
+  $('file').value='';
+  $('cut').setCustomValidity('');
+  syncFormat();
+  drawIcons();
+  showBadge();
+}
+
+function readLocal(key,fallback) {
+  try {
+    return JSON.parse(localStorage.getItem('atelier-badges.'+key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeLocal(key,value) {
+  try {
+    localStorage.setItem('atelier-badges.'+key,JSON.stringify(value));
+    return true;
+  } catch {
+    $('status').textContent='Le navigateur ne peut pas enregistrer ce réglage. Vérifiez l’espace disponible.';
+    return false;
+  }
+}
+function normalizeTemplate(raw) {
+  if (raw?.version!==1 || typeof raw.name!=='string' || !raw.name.trim() || raw.name.length>60 || !raw.badge) return null;
+  const entry={};
+  for (const id of fields) {
+    const input=$(id);
+    const value=raw.badge[id];
+    if (typeof value!=='string' && typeof value!=='number') return null;
+    const test=input.cloneNode(true);
+    test.disabled=false;
+    test.value=String(value);
+    if (!test.checkValidity() || (input.maxLength>=0 && test.value.length>(['title','subtitle'].includes(id) ? 120 : input.maxLength)) || test.value!==String(value)) return null;
+    entry[id]=test.value;
+  }
+  if (entry.format!=='custom') entry.face=entry.format;
+  entry.face=Number(entry.face);
+  entry.cut=Number(entry.cut);
+  entry.qty=Number(entry.qty);
+  if (entry.cut<=entry.face) return null;
+  const {icon,image,ringRepeat}=raw.badge;
+  if (typeof icon!=='string' || (icon && !Object.hasOwn(ICONS,icon))) return null;
+  if (typeof image!=='string' || image.length>9000000 || (image && !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))) return null;
+  if (typeof ringRepeat!=='boolean') return null;
+  return {version:1,name:raw.name.trim(),badge:{...entry,icon,image,ringRepeat}};
+}
+function refreshTemplates(selected='') {
+  $('templateList').replaceChildren(new Option('Choisir un modèle',''),...templates.map(({name},i)=>new Option(name,String(i))));
+  $('templateList').value=selected;
+  for (const id of ['openTemplate','copyTemplate','removeTemplate']) $(id).disabled=selected==='';
+}
+function saveTemplate(template) {
+  const next=[...templates,template];
+  if (!writeLocal('templates',next)) return false;
+  templates=next;
+  refreshTemplates(String(next.length-1));
+  return true;
+}
+function currentTemplate() {
+  const entry=current();
+  if (!validate(entry,false)) return null;
+  const name=$('templateName').value.trim() || entry.title.trim() || 'Badge';
+  return {version:1,name,badge:entry};
+}
+$('templateList').addEventListener('change',()=>refreshTemplates($('templateList').value));
+$('saveTemplate').addEventListener('click',()=>{
+  const template=currentTemplate();
+  if (template && saveTemplate(template)) $('status').textContent='Modèle enregistré dans ce navigateur.';
+});
+$('openTemplate').addEventListener('click',()=>{
+  const template=templates[$('templateList').value];
+  if (!template) return;
+  endEdit();
+  loadEntry(template.badge);
+  $('templateName').value=template.name;
+  $('status').textContent='Modèle ouvert dans l’éditeur.';
+});
+$('copyTemplate').addEventListener('click',()=>{
+  const template=templates[$('templateList').value];
+  if (!template) return;
+  const name=template.name.slice(0,51)+' — copie';
+  if (!saveTemplate({...template,name})) return;
+  endEdit();
+  loadEntry(template.badge);
+  $('templateName').value=name;
+  $('status').textContent='Copie enregistrée et ouverte dans l’éditeur.';
+});
+$('removeTemplate').addEventListener('click',()=>{
+  const index=$('templateList').value;
+  const next=templates.filter((_,i)=>String(i)!==index);
+  if (!writeLocal('templates',next)) return;
+  templates=next;
+  refreshTemplates();
+  $('status').textContent='Modèle retiré de ce navigateur.';
+});
+$('exportTemplate').addEventListener('click',()=>{
+  const template=currentTemplate();
+  if (!template) return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(template)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=(normal(template.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'badge')+'.badge.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('importTemplate').addEventListener('change',async()=>{
+  const file=$('importTemplate').files[0];
+  const job=++templateJob;
+  $('importTemplate').value='';
+  if (!file) return;
+  try {
+    if (file.size>10000000) throw new Error();
+    const template=normalizeTemplate(JSON.parse(await file.text()));
+    if (job!==templateJob) return;
+    if (!template) throw new Error();
+    endEdit();
+    loadEntry(template.badge);
+    $('templateName').value=template.name;
+    $('status').textContent='Fichier modèle ouvert. Utilisez « Enregistrer » pour le conserver ici.';
+  } catch {
+    if (job===templateJob) $('status').textContent='Ce fichier ne contient pas de modèle Atelier badges valide.';
+  }
+});
+$('saveMachine').addEventListener('click',()=>{
+  const entry=current();
+  if (!validate(entry,false)) return;
+  const next={cuts:{...machine.cuts},margin:sheetMargin};
+  if (Object.hasOwn(presets,entry.format)) next.cuts[entry.format]=entry.cut;
+  if (!writeLocal('machine',next)) return;
+  machine=next;
+  $('status').textContent=entry.format==='custom'
+    ? 'Marge mémorisée dans ce navigateur.'
+    : `Découpe Ø ${entry.cut} mm pour le badge Ø ${entry.face} mm et marge mémorisées.`;
+});
+$('resetMachine').addEventListener('click',()=>{
+  const next={cuts:{},margin:15};
+  if (queue.some(entry=>entry.cut>availableWidth(next.margin))) {
+    $('status').textContent='Retirez les disques trop larges avant de rétablir la marge de 15 mm.';
+    return;
+  }
+  if (!writeLocal('machine',next)) return;
+  machine=next;
+  sheetMargin=next.margin;
+  $('sheetMargin').value=sheetMargin;
+  const format=$('format').value;
+  if (Object.hasOwn(presets,format)) $('cut').value=presets[format];
+  $('cut').setCustomValidity('');
+  showBadge();
+  renderQueue();
+  $('status').textContent='Réglages de fabrication rétablis.';
+});
+function parseSeries(text) {
+  const rows=[];
+  const errors=[];
+  for (const [index,line] of text.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    const columns=line.split(line.includes('\t') ? '\t' : ';').map(cell=>cell.trim());
+    const [title,subtitle]=columns;
+    if (columns.length>2 || !title || title.length>120 || (subtitle?.length ?? 0)>120) {
+      errors.push(index+1);
+      continue;
+    }
+    rows.push({title,subtitle});
+  }
+  return {rows,errors};
+}
+function previewSeries() {
+  const {rows,errors}=parseSeries($('seriesText').value);
+  const selected=$('seriesPick').value;
+  $('seriesPick').replaceChildren(...rows.slice(0,300).map(({title,subtitle},i)=>
+    new Option(`${title}${subtitle ? ' · '+subtitle : ''}`,String(i))));
+  if (rows[Number(selected)] && selected!=='') $('seriesPick').value=selected;
+  const valid=rows.length>0 && rows.length<=300 && !errors.length;
+  $('addSeries').disabled=!valid;
+  const long=rows.filter(({title,subtitle})=>title.length>36 || (subtitle?.length ?? 0)>48).length;
+  $('seriesStatus').textContent=errors.length ? `Lignes à corriger (${errors.length}) \u2014 ${errors.slice(0,12).join(', ')}.`
+    : rows.length>300 ? 'La série est limitée à 300 lignes.'
+    : rows.length ? `${rows.length} badge(s).${long ? ' '+long+' texte(s) long(s) seront réduits : vérifiez leur aperçu.' : ''}` : '';
+  const row=rows[Number($('seriesPick').value)];
+  const entry=current();
+  const span=entry.cut+3;
+  $('seriesPreview').innerHTML=valid && row && entry.cut>entry.face && entry.cut<=184
+    ? `<svg role="img" aria-label="Aperçu de la série" viewBox="${-span/2} ${-span/2} ${span} ${span}">${badge({...entry,...row,subtitle:row.subtitle ?? entry.subtitle},'seriesClip',true)}</svg>`
+    : '';
+  $('seriesPreview').hidden=!$('seriesPreview').innerHTML;
+}
+$('seriesText').addEventListener('input',previewSeries);
+$('seriesPick').addEventListener('change',previewSeries);
+$('addSeries').addEventListener('click',()=>{
+  const entry=current();
+  if (!validate(entry)) return;
+  const {rows,errors}=parseSeries($('seriesText').value);
+  if (!rows.length || errors.length || queue.reduce((total,item)=>total+item.qty,0)+rows.length>300) {
+    $('seriesStatus').textContent='Corrigez la liste ou réduisez la série. La planche accepte jusqu’à 300 badges.';
+    return;
+  }
+  queue.push(...rows.map(row=>({...entry,...row,subtitle:row.subtitle ?? entry.subtitle,qty:1})));
+  renderQueue();
+  $('seriesStatus').textContent=`${rows.length} badge(s) ajouté(s) à la planche.`;
+});
+
+refreshTemplates();
+$('cut').value=machine.cuts[$('format').value] ?? presets[$('format').value];
 syncFormat(); drawIcons(); showBadge(); renderQueue();
 </script></body></html>
