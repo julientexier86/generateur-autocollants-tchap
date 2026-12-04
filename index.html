@@ -48,6 +48,22 @@
     --font-sans: Marianne, system-ui, -apple-system, Arial, sans-serif;
   }
 
+  :root[data-charte="trash"] {
+    --bg: #111113;
+    --bg-elev: #1a1a1e;
+    --bg-subtle: #242429;
+    --ink: #f5f5f0;
+    --ink-2: #d4d4cc;
+    --soft: #9c9ca6;
+    --line: #2e2e36;
+    --line-strong: #454552;
+    --accent: #FFD100;
+    --accent-hover: #ffe047;
+    --accent-soft: rgba(255, 209, 0, 0.14);
+    --accent-ink: #111113;
+    --shadow-stage: 0 22px 54px -10px rgba(0, 0, 0, 0.75);
+  }
+
   *, *::before, *::after {
     box-sizing: border-box;
     min-width: 0;
@@ -80,6 +96,10 @@
     height: 4px;
     width: 100%;
     background: linear-gradient(90deg, var(--rf-blue) 0 33.33%, #ffffff 33.33% 66.66%, var(--rf-red) 66.66% 100%);
+  }
+  :root[data-charte="trash"] .tricolore-bar {
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, #FFD100 0 14px, #111113 14px 28px);
   }
 
   .app-header {
@@ -224,7 +244,7 @@
 
   .seg {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 6px;
     padding: 4px;
     background: var(--bg-subtle);
@@ -742,7 +762,8 @@
     <section class="step-block" aria-labelledby="step-1-title">
       <div class="step-head"><span class="step-num">01</span><h2 class="step-title" id="step-1-title">Identité &amp; charte</h2></div>
       <div class="seg" role="group" aria-label="Charte">
-        <button type="button" id="c-off" class="on">Charte officielle des Tampons Officieux</button>
+        <button type="button" id="c-off" class="on">Charte officielle</button>
+        <button type="button" id="c-trash">Dossier privé foufou</button>
       </div>
       <div class="row row-num-dest">
         <div><label for="num">Numéro <small>(fichier)</small></label><input type="text" id="num" value="01" inputmode="text"></div>
@@ -762,7 +783,7 @@
           <input type="text" id="l2" value="DEBOUT" maxlength="32">
         </div>
         <div>
-          <label for="l3">Ligne 3 <small>(facultative)</small></label>
+          <label for="l3">Ligne 3 <small>(officielle seule)</small></label>
           <input type="text" id="l3" value="" maxlength="32">
         </div>
       </div>
@@ -834,7 +855,7 @@
       <button type="button" class="btn" id="pl-clear">Vider la planche</button>
     </div>
     <p class="msg" id="pmsg"></p>
-    <p class="note">La planche reprend la charte officielle (bloc-marque, adresse du collège). Les textes, la planche en cours et vos réglages restent dans ce navigateur uniquement.</p>
+    <p class="note">La planche suit la charte de l'autocollant en cours : officielle (bloc-marque, adresse du collège) ou privée (noir et jaune, aucune identité officielle). Les textes, la planche en cours et vos réglages restent dans ce navigateur uniquement.</p>
   </div>
 </section>
 
@@ -856,8 +877,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k,d){try{const v=localStorage.getItem("gat_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("gat_"+k,JSON.stringify(v))}catch(e){}}};
 
-let st0 = Object.assign({charte:"off",color:"#B34000",icon:Object.keys(ICONS)[4]}, store.get("st",{})); let st = Object.assign(st0,{charte:"off"});
-let basket = store.get("basket",[]).filter(s=>s.charte!=="trash");
+let st = Object.assign({charte:"off",color:"#B34000",icon:Object.keys(ICONS)[4]}, store.get("st",{}));
+let basket = store.get("basket",[]);
 const fields = ["num","dest","sur","l1","l2","l3","sub","use","ptitle","psub"];
 for (const f of fields) if (st[f] !== undefined) $(f).value = st[f];
 
@@ -1673,9 +1694,11 @@ function checks(){
 
 function render(){
   read();
-  st.charte="off";
-  document.documentElement.style.setProperty("--sticker-bg", st.color || "#B34000");
-  $("sw").style.opacity = 1;
+  const isTrash = st.charte==="trash";
+  document.documentElement.dataset.charte = isTrash ? "trash" : "off";
+  document.documentElement.style.setProperty("--sticker-bg", isTrash ? "#1B1B1B" : (st.color || "#B34000"));
+  $("c-off").classList.toggle("on", !isTrash); $("c-trash").classList.toggle("on", isTrash);
+  $("sw").style.opacity = isTrash ? .35 : 1;
   $("stage").innerHTML = `<svg viewBox="0 0 512 512" role="img" aria-label="Aperçu de l’autocollant">${sticker(st,"m")}</svg>`;
   checks(); renderBasket();
 }
@@ -1733,7 +1756,7 @@ function markIc() {
 
 renderIconPicker();
 $("c-off").onclick = ()=>{ st.charte="off"; render(); };
-
+$("c-trash").onclick = ()=>{ st.charte="trash"; render(); };
 for (const f of fields) $(f).addEventListener("input", render);
 
 let dl = null;
@@ -1802,8 +1825,8 @@ document.querySelectorAll("[data-stage-bg]").forEach(b=>b.addEventListener("clic
   $("stage").dataset.bg = b.dataset.stageBg;
   document.querySelectorAll("[data-stage-bg]").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
 }));
-$("pl-svg").onclick = ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } save("planche_a4_"+(st.charte==="trash"?"privee_trash":"autocollants")+".svg", fullSVG(planche(),1600,1120), $("pmsg")); };
-$("pl-png").onclick = async ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } try { const b=await toPNG(fullSVG(planche(),1600,1120),1600,1120); save("planche_a4_"+(st.charte==="trash"?"privee_trash":"autocollants")+".png", b, $("pmsg")); } catch(e){ $("pmsg").textContent="Le rendu PNG a échoué : exportez le SVG."; } };
+$("pl-svg").onclick = ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } save("planche_a4_"+(st.charte==="trash"?"privee_foufou":"autocollants")+".svg", fullSVG(planche(),1600,1120), $("pmsg")); };
+$("pl-png").onclick = async ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } try { const b=await toPNG(fullSVG(planche(),1600,1120),1600,1120); save("planche_a4_"+(st.charte==="trash"?"privee_foufou":"autocollants")+".png", b, $("pmsg")); } catch(e){ $("pmsg").textContent="Le rendu PNG a échoué : exportez le SVG."; } };
 
 markSw(); markIc();
 (document.fonts && document.fonts.ready ? Promise.all([document.fonts.load('700 20px Marianne'),document.fonts.load('500 20px Marianne'),document.fonts.load('400 20px Marianne'),document.fonts.load('20px Anton')]).catch(()=>{}) : Promise.resolve()).then(render);
