@@ -457,6 +457,59 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .icon-pos-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .icon-pos-row > span.pos-lbl {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .dpad {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dpad button {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dpad button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pos-sliders {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    flex: 1 1 220px;
+  }
+  .pos-sliders label {
+    margin: 0;
+    font-size: 12.5px;
+    gap: 6px;
+    align-items: center;
+  }
+  .pos-sliders input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
   .icons {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
@@ -875,6 +928,20 @@
         <span class="icon-scale-val" id="icon-size-val">100 %</span>
         <button type="button" class="icon-scale-reset" id="icon-size-reset">100 %</button>
       </div>
+      <div class="icon-pos-row">
+        <span class="pos-lbl">Position</span>
+        <div class="dpad" role="group" aria-label="Déplacer l’icône">
+          <button type="button" data-move="-10,0" title="Vers la gauche" aria-label="Vers la gauche">←</button>
+          <button type="button" data-move="0,-10" title="Vers le haut" aria-label="Vers le haut">↑</button>
+          <button type="button" data-move="0,10" title="Vers le bas" aria-label="Vers le bas">↓</button>
+          <button type="button" data-move="10,0" title="Vers la droite" aria-label="Vers la droite">→</button>
+          <button type="button" id="icon-pos-reset" title="Recentrer">Centrer</button>
+        </div>
+        <div class="pos-sliders">
+          <label for="icon-x">X <input type="range" id="icon-x" min="-160" max="160" step="2" value="0"></label>
+          <label for="icon-y">Y <input type="range" id="icon-y" min="-160" max="160" step="2" value="0"></label>
+        </div>
+      </div>
     </section>
 
     <section class="step-block" aria-labelledby="step-4-title">
@@ -950,13 +1017,17 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k,d){try{const v=localStorage.getItem("gat_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("gat_"+k,JSON.stringify(v))}catch(e){}}};
 
-let st = Object.assign({charte:"off",color:"#B34000",icon:Object.keys(ICONS)[4],iconScale:100}, store.get("st",{}));
+let st = Object.assign({charte:"off",color:"#B34000",icon:Object.keys(ICONS)[4],iconScale:100,iconX:0,iconY:0}, store.get("st",{}));
 let basket = store.get("basket",[]);
 const fields = ["num","dest","sur","l1","l2","l3","sub","use","ptitle","psub"];
 for (const f of fields) if (st[f] !== undefined) $(f).value = st[f];
 if (!st.iconScale) st.iconScale = 100;
+if (typeof st.iconX !== "number") st.iconX = 0;
+if (typeof st.iconY !== "number") st.iconY = 0;
 $("icon-size").value = st.iconScale;
 $("icon-size-val").textContent = st.iconScale + " %";
+$("icon-x").value = st.iconX;
+$("icon-y").value = st.iconY;
 
 const cv = document.createElement("canvas").getContext("2d");
 const FAM = {mar:"Marianne", anton:"Anton"};
@@ -1865,7 +1936,7 @@ function sticker(s, uid){
     const ss = fit(sur,500,"mar",372,21,14,2.5);
     o.push(`<text x="256" y="84" font-family="Marianne, Arial, sans-serif" font-weight="500" font-size="${ss}" letter-spacing="2.5" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.95">${esc(sur)}</text>`);
     const k = (s.iconScale||100)/100;
-    const tx = 256 - 60*k, ty = 160 - 60*k;
+    const tx = 256 - 60*k + (s.iconX||0), ty = 160 - 60*k + (s.iconY||0);
     o.push(iconG(s.icon,"#fff",`translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${k.toFixed(2)})`));
     let size = Math.min(...lines.map(t=>fit(t,700,"mar",380,64,22)));
     let ys;
@@ -1881,7 +1952,7 @@ function sticker(s, uid){
     if (sur){ const ss=fit(sur,700,"mar",330,20,12); const sw=W(sur,700,"mar",ss)+28;
       o.push(`<rect x="${(256-sw/2).toFixed(1)}" y="56" width="${sw.toFixed(1)}" height="32" rx="4" fill="${Y}"/><text x="256" y="${(72+ss*0.36).toFixed(1)}" font-family="Marianne, Arial, sans-serif" font-weight="700" font-size="${ss}" letter-spacing="1.5" text-anchor="middle" fill="${K}">${esc(sur)}</text>`); }
     const k = 0.84*((s.iconScale||100)/100);
-    const tx = 256 - 60*k, ty = 148 - 60*k;
+    const tx = 256 - 60*k + (s.iconX||0), ty = 148 - 60*k + (s.iconY||0);
     o.push(iconG(s.icon,Y,`translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${k.toFixed(2)})`));
     let size = Math.min(...lines.map(t=>fit(t,400,"anton",384,70,26)));
     let ys = lines.length===1 ? [318] : [283, 283+Math.round(size*1.08)];
@@ -2064,6 +2135,20 @@ $("icons-zoom").addEventListener("click", ()=>{
   const large = $("icons").classList.toggle("large");
   $("icons-zoom").setAttribute("aria-pressed", String(large));
 });
+function setPos(x, y){
+  st.iconX = Math.max(-160, Math.min(160, x));
+  st.iconY = Math.max(-160, Math.min(160, y));
+  $("icon-x").value = st.iconX;
+  $("icon-y").value = st.iconY;
+  render();
+}
+$("icon-x").addEventListener("input", e=>setPos(Number(e.target.value)||0, st.iconY));
+$("icon-y").addEventListener("input", e=>setPos(st.iconX, Number(e.target.value)||0));
+document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click", ()=>{
+  const [dx, dy] = b.dataset.move.split(",").map(Number);
+  setPos((st.iconX||0)+dx, (st.iconY||0)+dy);
+}));
+$("icon-pos-reset").addEventListener("click", ()=>setPos(0, 0));
 $("pl-svg").onclick = ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } save("planche_a4_"+(st.charte==="trash"?"privee_foufou":"autocollants")+".svg", fullSVG(planche(),1600,1120), $("pmsg")); };
 $("pl-png").onclick = async ()=>{ if(!basket.length){ $("pmsg").textContent="La planche est vide."; return; } try { const b=await toPNG(fullSVG(planche(),1600,1120),1600,1120); save("planche_a4_"+(st.charte==="trash"?"privee_foufou":"autocollants")+".png", b, $("pmsg")); } catch(e){ $("pmsg").textContent="Le rendu PNG a échoué : exportez le SVG."; } };
 
