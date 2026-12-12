@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier badges</title>
+<title>Presse · Atelier badges</title>
 <style>
 :root {
   color-scheme: light;
@@ -195,7 +195,65 @@ nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
   .sheet { width: 210mm; height: 297mm; margin: 0; box-shadow: none; break-inside: avoid; }
   .sheet + .sheet { break-before: page; }
 }
-</style></head>
+</style><style>
+@media print{.guides26{display:none!important}}
+@media screen{
+.noGuide .guides26{display:none}
+.brand-mark,header p{display:none}
+header{background:var(--canvas);color:var(--ink);border:none}
+.brand{padding:18px 0;gap:12px}
+.brand::before{content:'';width:32px;height:32px;border-radius:100%;background:repeating-radial-gradient(circle at center,var(--accent) 0 3px,transparent 3px 5px);flex:none}
+.brand::after{content:var(--edition);font:600 12px monospace;letter-spacing:.085em;text-align:right;margin-left:auto}
+.brand h1{font:bold clamp(1.3rem,3vw,2rem)/1 Arial;letter-spacing:-.06em}
+.nav-inner button{border-radius:var(--radius)}
+.nav-inner button[aria-current=page],.hero button.primary{background:var(--accent);color:white;border-color:transparent}
+.hero button.primary:hover{background:var(--accent-dark);color:white}
+.hero button.secondary{background:transparent;color:inherit;border:1px solid currentColor}
+.hero button.secondary:hover{background:#8882}
+.hero,.panel,.preview-panel .preview{border-radius:var(--radius)}
+.hero-badge{border-color:#fff9;box-shadow:0 2px 0 #989998,0 5px 0 #3f3e40,0 15px 20px #0004}
+.hero-badge::after{background:linear-gradient(125deg,#fff1 10%,#fff5 23%,transparent 42%),radial-gradient(circle,transparent 60%,#0003 66%,#fff6 70%)}
+.hero-display{width:100%;min-height:0;aspect-ratio:1.28}
+.preview-panel{background:var(--desk);border:0}
+.preview-panel .preview{background:radial-gradient(#fff2 .9px,transparent 1px) 0 0/14px 14px,linear-gradient(120deg,#ffffff10,#0001);position:relative;grid-template-columns:100%;padding:10px;overflow:hidden}
+.preview-panel .preview>svg,.preview::after,.preview::before{grid-area:1/1;transition:transform .35s ease,opacity .2s,scale .33s}
+.preview-panel .preview>svg,.preview:not(.cutmode)::after,.preview.back::before{
+ width:min(100%,340px,42vh);aspect-ratio:1;scale:var(--zoomFace);
+ transform:perspective(780px) rotateY(var(--turn,0deg)) rotateX(var(--lift,0deg))}
+.preview:not(.cutmode)::after,.preview.back::before{
+ content:'';pointer-events:none;border-radius:50%;background:
+ radial-gradient(ellipse at 34% 17%,#fff7,transparent 34%),
+ radial-gradient(circle,transparent 56%,#0003 64%,#fff5 69%,#0004 70%);
+ background-size:var(--diam) var(--diam);background-position:center;background-repeat:no-repeat;
+ clip-path:circle(calc(var(--diam) / 2));z-index:1}
+.preview.back>svg{opacity:0;pointer-events:none;transform:rotateY(-180deg)}
+.preview.back::before{background:linear-gradient(#333,#ececef 28%,#fff 39%,#76767b 61%,#292929) center/65% 3% no-repeat,radial-gradient(circle at 20% 50%,#888 3%,#eee 3.2%,#333 4%,transparent 4.3%),radial-gradient(circle at 80% 50%,#888 3%,#eee 3.2%,#333 4%,transparent 4.3%),radial-gradient(circle,transparent 54%,#444 55%,#ddd 56%,#525055 59%,#bbb 61%),conic-gradient(#888,#fff,#888,#ddd,#777,#ccc,#888);transform:perspective(750px) rotateY(-27deg);filter:drop-shadow(7px 5px 1px #111);animation:flip26 .36s ease}
+.preview.back::after{transform:perspective(750px) rotateY(-27deg);box-shadow:inset -23px 0 10px #0006}
+@keyframes flip26{from{transform:perspective(750px) rotateY(90deg)}}
+.preview.cutmode>svg,.preview.is-moving>svg{transform:none}
+.template-grid li{position:relative}
+.template-grid .star{position:absolute;top:3px;right:3px;min-height:34px;width:34px;border-radius:50%;padding:0;font:22px/1 Arial}
+.template-card svg{filter:drop-shadow(0 3px 1px #0004)}
+.find{margin-block:12px}
+#marginGuide{width:auto}
+.sheet>g{transform-box:fill-box;transform-origin:center;animation:place26 .42s both}
+.sheet>g:nth-child(even){animation-delay:.11s}
+.sheet>g:nth-child(3n){animation-delay:.19s}
+@keyframes place26{from{opacity:0;scale:.5}}
+@media(max-width:600px){.hero{padding:21px}.brand::after{font-size:10px;max-width:12ch}.template-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.nav-inner button{font-size:.8rem}.preview-panel .preview>svg,.preview:not(.cutmode)::after,.preview.back::before{width:min(100%,220px)}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+
+:root{--accent:#bb3021;--accent-dark:#772018;--soft:#ffe2cc;--line:#cfc4b4;--ink:#221c18;--canvas:#f7f2e7;--desk:#372c27;--radius:2px;--edition:"01 / PRESSE"}
+.hero{color:var(--ink);background:none;border:solid var(--ink);border-width:3px 0 1px;padding-inline:0;gap:25px}
+.hero h2{font:500 clamp(3.2rem,7.8vw,7.5rem)/.87 Georgia;letter-spacing:-.08em}
+.hero i{color:var(--accent)}
+.hero p{color:inherit;font:1.28rem/1.36 Georgia}
+.hero-display{background:repeating-linear-gradient(45deg,#0001 0 1px,transparent 1px 5px),#edc3a5}
+.hero-display:before{border:0;inset:4% 14%;background:#c63826;transform:none}
+.hero-display:after{content:"Ø 25   /   32   /   58 MM";inset:auto auto 12px 12px;transform:none;border:0;color:#231913;font:bold 12px monospace}
+.hero button{border-radius:2px;padding:12px 18px}
+.panel h2{font:normal 1.8rem Georgia}
+}</style></head>
 <body data-workspace="home">
 <header><div class="shell brand"><svg class="brand-mark" width="92" height="92" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
   <circle cx="48" cy="48" r="44" fill="#173c33" stroke="#e6c885" stroke-width="1.25"/>
@@ -218,7 +276,7 @@ nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
 <main class="shell">
 <p id="status" role="status"></p>
 <section id="workspace-home" class="hero" aria-labelledby="heroTitle">
-<div><h2 id="heroTitle">Les badges du collège</h2>
+<div><h2 id="heroTitle">Le badge<br><i>à la une.</i></h2>
 <p>Choisis un modèle ou compose ton badge, puis prépare une planche A4 à imprimer.</p>
 <div class="row"><button type="button" class="primary" id="startBadge">Créer un badge</button><button type="button" class="secondary" id="browseBadges">Explorer les modèles</button></div></div>
 <div class="hero-display" id="heroBadges" aria-label="Modèles à découvrir"></div>
@@ -294,8 +352,7 @@ nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
 <div class="preview-switch" role="group" aria-label="Mode d’aperçu">
 <button type="button" id="showFinished" aria-pressed="true">Badge fini</button>
 <button type="button" id="showCut" aria-pressed="false">Disque à découper</button>
-</div>
-<div class="preview" id="preview" aria-describedby="imageHelp"></div>
+<button type="button" id="verso" aria-pressed="false">Dos et tranche</button></div><div class="preview" id="preview" aria-describedby="imageHelp"></div>
 <p class="hint image-help" id="imageHelp">Déposez une image sur le badge ou utilisez « Importer une image ».</p>
 <p class="hint" id="previewGuides" hidden>Les pointillés indiquent la face finie et la zone conseillée pour le texte. Le cercle extérieur marque la découpe.</p>
 
@@ -304,8 +361,10 @@ nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
 </div>
 <div id="workspace-library" class="library-grid" hidden>
 <section class="panel stack library-models"><h2>Modèles réutilisables</h2>
-<details class="group" id="templateGallery"><summary>Voir les aperçus des badges</summary><div id="templatePreviews" class="stack"></div></details>
-<label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
+<details class="group" id="templateGallery"><summary>Voir les aperçus des badges</summary><div class="row find"><label>Rechercher un modèle<input id="cherche" type="search" placeholder="Radio, sport, prénom…"></label><label>Afficher<select id="filtre"><option value="">Tous les modèles</option><option value="fav">Favoris</option><option value="hist">Modèles récents</option></select></label></div><p role="status" id="found"></p><div id="templatePreviews" class="stack"></div></details>
+<details class="group"><summary>Créations de cette session</summary>
+<p class="hint">Les 12 dernières compositions ajoutées à la planche restent accessibles jusqu’à la fermeture ou l’actualisation de cette page.</p>
+<div class="stack" id="session26"></div></details><label>Nom du modèle<input id="templateName" maxlength="60" placeholder="Équipe Webradio"></label>
 <div class="row"><button type="button" id="saveTemplate">Enregistrer</button><button type="button" id="exportTemplate">Exporter le modèle JSON</button></div>
 <label>Choisir un modèle<select id="templateList"></select></label>
 <div class="row"><button type="button" id="openTemplate">Ouvrir</button><button type="button" id="copyTemplate">Dupliquer</button><button type="button" id="removeTemplate">Retirer</button></div>
@@ -336,7 +395,7 @@ nav { position: sticky; top: 0; z-index: 5; box-shadow: 0 3px 14px #143c3210; }
 </section>
 </div>
 <div id="workspace-print" class="print-grid" hidden>
-<section class="panel"><h2>Planche A4</h2><p id="count" class="hint"></p><ul id="queue"></ul>
+<section class="panel"><h2>Planche A4</h2><label><input id="marginGuide" type="checkbox" checked> Voir les marges à l’écran</label><p class="hint">Les disques peuvent être regroupés par taille pour économiser du papier.</p><p id="count" class="hint"></p><ul id="queue"></ul>
 <div class="row" style="margin-top:10px"><button type="button" class="primary" id="printBadges">Imprimer / PDF</button><button type="button" id="test">Imprimer un gabarit d’essai</button></div>
 <p class="hint" style="margin-top:10px">Dans la fenêtre d’impression, choisissez A4, taille réelle (100 %), et désactivez les en-têtes et pieds de page. Vérifiez le repère de 50 mm à la règle.</p>
 
@@ -11788,6 +11847,8 @@ function syncFormat() {
 }
 function showWorkspace(name) {
   document.body.dataset.workspace=name;
+  if(name==='library'){$('templateGallery').open=true;filterModels()}
+  window.scrollTo(0,0);
   for (const button of $('workspaces').children) {
     const active=button.dataset.workspace===name;
     $('workspace-'+button.dataset.workspace).hidden=!active;
@@ -11929,6 +11990,10 @@ function showBadge() {
   const previewBadge=badge(safe,'previewClip',showCutPreview,true);
   const design=showCutPreview ? previewBadge : `<defs><clipPath id="finishedFace"><circle r="${safe.face/2}"/></clipPath></defs><g clip-path="url(#finishedFace)">${previewBadge}</g>`;
   $('preview').innerHTML = `<svg role="img" aria-label="${showCutPreview ? 'Disque à découper' : 'Badge fini'}" viewBox="${-span/2} ${-span/2} ${span} ${span}">${design}</svg>`;
+  preview.classList.toggle('cutmode',showCutPreview);
+  preview.style.setProperty('--diam',100*safe.face/span+'%');
+  preview.style.setProperty('--zoomFace',showCutPreview?1:Math.min(1.02,.52+Math.sqrt(safe.face)/16));
+  if(showCutPreview) reverseFace(false);
   previewSeries();
 }
 function paginate(entries, margin) {
@@ -11950,7 +12015,7 @@ function paginate(entries, margin) {
 }
 function sheet(body,label) {
   const rulerY = pageHeight - sheetMargin - 3;
-  return `<svg class="sheet" xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-label="${esc(label)}">${body}
+  return `<svg class="sheet" xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-label="${esc(label)}">${body}<rect class="guides26" x="${sheetMargin}" y="${sheetMargin}" width="${210-sheetMargin*2}" height="${287-sheetMargin*2}" fill="none" stroke="#dc4539" stroke-width=".28" stroke-dasharray="2 2"/>
   <path d="M${sheetMargin+.15} ${rulerY-2}v4m0-2h50m0-2v4" fill="none" stroke="#172936" stroke-width=".25"/>
   <text x="${sheetMargin+53}" y="${rulerY+1}" font-size="3" font-family="system-ui">50 mm · ${esc(label)}</text></svg>`;
 }
@@ -11967,9 +12032,12 @@ function renderQueue() {
     }
     return li;
   }));
-  const pages = paginate(queue,sheetMargin);
+  const variants = [queue,[...queue].sort((a,b)=>b.cut-a.cut),[...queue].sort((a,b)=>a.cut-b.cut)];
+  const pages = variants.map(q=>paginate(q,sheetMargin)).sort((a,b)=>a.length-b.length)[0];
   const total = queue.reduce((sum,entry)=>sum+entry.qty,0);
   $('count').textContent = total ? `${total} badge(s) sur ${pages.length} page(s)` : 'La planche est vide.';
+  $('print').style.setProperty('--marginX',sheetMargin*100/210+'%');
+  $('print').style.setProperty('--marginY',sheetMargin*100/297+'%');
   $('printBadges').disabled=!total;
   $('showSheet').disabled=!total;
   $('navCount').textContent=total;
@@ -12147,6 +12215,12 @@ $('editor').addEventListener('submit',event=>{
   const total=queue.reduce((sum,item,index)=>sum+(index===editing ? 0 : item.qty),0)+entry.qty;
   if (total>300) { $('status').textContent='La planche accepte jusqu’à 300 badges.'; return; }
   if (editing<0) queue.push(entry); else queue[editing]=entry;
+  const restore=document.createElement('button');
+  restore.type='button';
+  restore.textContent=(entry.title || 'Sans titre')+' · Ø '+entry.face+' mm · '+new Date().toLocaleTimeString('fr-FR');
+  restore.onclick=()=>{endEdit();reverseFace(false);loadEntry(entry);showWorkspace('create');};
+  $('session26').prepend(restore);
+  if($('session26').children.length>12)$('session26').lastElementChild.remove();
   const isNew=editing<0;
   endEdit(); renderQueue();
   if (isNew) animateBadgeAdded(entry);
@@ -12341,7 +12415,16 @@ function renderTemplateGallery() {
       size.textContent=`Ø ${template.badge.face} mm`;
       button.append(name,size);
       button.addEventListener('click',()=>openGalleryTemplate(prefix+index));
-      row.append(button);
+      row.dataset.key=modelKey(template);
+      const star=document.createElement('button');
+      star.className='star';star.type='button';
+      star.setAttribute('aria-label','Favori · '+template.name);
+      star.onclick=()=>{
+        let f=new Set(readLocal('stars26',[]));
+        if(f.has(row.dataset.key)) f.delete(row.dataset.key);else f.add(row.dataset.key);
+        writeLocal('stars26',[...f]);filterModels();
+      };
+      row.append(button,star);
       list.append(row);
     }
     const group=document.createElement('details');
@@ -12352,6 +12435,7 @@ function renderTemplateGallery() {
     panel.append(group);
   }
   if (!panel.children.length) panel.textContent='Aucun modèle disponible.';
+  filterModels();
 }
 $('templateGallery').addEventListener('toggle',renderTemplateGallery);
 function syncTemplateActions() {
@@ -12378,6 +12462,8 @@ function saveTemplate(template) {
   const next=[...templates,template];
   if (!writeLocal('templates',next)) return false;
   templates=next;
+  const key=modelKey(template);
+  writeLocal('recent26',[key,...readLocal('recent26',[]).filter(k=>k!==key)].slice(0,20));
   refreshTemplates(String(next.length-1));
   return true;
 }
@@ -12395,6 +12481,9 @@ $('saveTemplate').addEventListener('click',()=>{
 function openSelectedTemplate() {
   const template=selectedTemplate();
   if (!template) return;
+  const key=modelKey(template);
+  writeLocal('recent26',[key,...readLocal('recent26',[]).filter(k=>k!==key)].slice(0,20));
+  reverseFace(false);
   endEdit();
   loadEntry(template.badge);
   $('templateName').value=template.name;
@@ -12673,6 +12762,52 @@ $('addSeries').addEventListener('click',()=>{
   $('seriesStatus').textContent=`${rows.length} badge(s) ajouté(s) à la planche.`;
 });
 
+
+function modelKey(t){
+ let hash=0;
+ for(const c of t.name+'|'+t.badge.face)hash=(Math.imul(31,hash)+c.charCodeAt(0))|0;
+ return String(hash);
+}
+function filterModels(){
+ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const q=norm($('cherche').value.trim()),mode=$('filtre').value;
+ const fav=readLocal('stars26',[]),hist=readLocal('recent26',[]);
+ let count=0;
+ for(const group of $('templatePreviews').children){
+  let n=0;
+  for(const li of group.querySelectorAll('li[data-key]')){
+   const k=li.dataset.key,inFav=fav.includes(k),star=li.querySelector('.star');
+   star.textContent=inFav?'★':'☆';star.setAttribute('aria-pressed',String(inFav));
+   li.hidden=!norm(li.firstChild.textContent+' '+group.firstChild.textContent).includes(q)||(mode==='fav'&&!inFav)||(mode==='hist'&&!hist.includes(k));
+   if(!li.hidden)n++;
+   li.style.order=mode==='hist'?hist.indexOf(k):0;
+  }
+  group.hidden=!n;
+  if(q||mode)group.open=!!n;
+  count+=n;
+ }
+ $('found').textContent=count?count+' modèle'+(count>1?'s':''):'Aucun modèle trouvé.';
+}
+$('cherche').oninput=filterModels;$('filtre').onchange=filterModels;
+$('marginGuide').onchange=()=>$('print').classList.toggle('noGuide',!$('marginGuide').checked);
+function reverseFace(back){
+ preview.classList.toggle('back',back);
+ $('verso').setAttribute('aria-pressed',String(back));
+ $('showFinished').setAttribute('aria-pressed',String(!back&&!showCutPreview));
+}
+$('verso').onclick=()=>{
+ const next=!preview.classList.contains('back');
+ if(showCutPreview)$('showFinished').click();
+ reverseFace(next);
+};
+$('showFinished').addEventListener('click',()=>reverseFace(false));
+preview.addEventListener('pointermove',ev=>{
+ if(ev.buttons||ev.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const b=preview.getBoundingClientRect();
+ preview.style.setProperty('--turn',((ev.clientX-b.left)/b.width-.5)*27+'deg');
+ preview.style.setProperty('--lift',(.5-(ev.clientY-b.top)/b.height)*19+'deg');
+});
+preview.onpointerleave=()=>{preview.style.removeProperty('--turn');preview.style.removeProperty('--lift')};
 refreshTemplates();
 renderHeroBadges();
 $('cut').value=machine.cuts[$('format').value] ?? presets[$('format').value];
