@@ -292,8 +292,8 @@ header{background:var(--canvas);color:var(--ink);border:none}
 <details class="group" id="textOptions" open><summary>Texte</summary><div class="stack">
 <label>Texte principal<input id="title" maxlength="36" value="Équipe radio"></label>
 <label>Sous-titre<input id="subtitle" maxlength="48" value="Collège Jean Jaurès"></label>
-<div id="ringOptions" hidden>
-<label>Disposition du texte<select id="ringMode"><option value="circle">Cercle complet</option><option value="arcs">Arc supérieur et arc inférieur</option></select></label>
+<div id="ringOptions">
+<label>Disposition du texte<select id="ringMode"><option value="circle">Cercle complet</option><option value="arcs" selected>Arc supérieur et arc inférieur</option></select></label>
 <div id="circleFields">
 <label>Texte circulaire<input id="ringText" maxlength="115" placeholder="Ex. Collège Jean Jaurès"></label>
 <label><input type="checkbox" id="ringRepeat" checked> Répéter le texte sur tout le tour</label>
@@ -301,6 +301,7 @@ header{background:var(--canvas);color:var(--ink);border:none}
 <div id="arcFields" hidden>
 <label>Arc supérieur<input id="arcTop" maxlength="70"></label>
 <label>Arc inférieur<input id="arcBottom" maxlength="70"></label>
+<p class="hint">Les deux arcs sont indépendants. Sur un petit badge, privilégiez des textes courts.</p>
 </div>
 <details id="ringSettings"><summary>Position et taille</summary>
 <div class="row">
@@ -11908,7 +11909,6 @@ function textLine(value, y, limit, maxSize, color, weight) {
   const size = Math.min(maxSize, limit * 100 / Math.max(1,measure.measureText(value).width));
   return `<text x="0" y="${y}" fill="${color}" font-family="system-ui,sans-serif" font-weight="${weight}" font-size="${size}" text-anchor="middle">${esc(value)}</text>`;
 }
-const ringMinDiameter = 58;
 function arcText(entry,id) {
   const radius=Number(entry.ringRadius);
   const fontSize=Math.min(Number(entry.ringSize),47-radius);
@@ -11923,7 +11923,6 @@ function arcText(entry,id) {
   }).join('');
 }
 function circularText(entry,id) {
-  if (entry.face<ringMinDiameter) return '';
   if (entry.ringMode==='arcs') return arcText(entry,id);
   const value = entry.ringText.trim();
   if (!value) return '';
@@ -11972,7 +11971,6 @@ function badge(entry,id,preview=false,interactive=preview) {
 }
 function showBadge() {
   const entry = current();
-  $('ringOptions').hidden = entry.face < ringMinDiameter;
   const arcs=entry.ringMode==='arcs';
   $('arcFields').hidden=!arcs;
   $('circleFields').hidden=arcs;
@@ -12184,8 +12182,8 @@ preview.addEventListener('pointerdown',event=>{
   const entry=current();
   if (entry.face<10 || entry.cut<entry.face || entry.cut>184 || !Number.isFinite(entry.cut)) return;
   const [fieldX,fieldY]=visual==='image' ? ['x','y'] : [visual+'X',visual+'Y'];
-  const hasRing=entry.face>=ringMinDiameter && (entry.ringMode==='arcs'
-    ? Boolean(entry.arcTop.trim() || entry.arcBottom.trim()) : Boolean(entry.ringText.trim()));
+  const hasRing=entry.ringMode==='arcs'
+    ? Boolean(entry.arcTop.trim() || entry.arcBottom.trim()) : Boolean(entry.ringText.trim());
   const diameter=visual==='image' ? entry.cut : entry.face*(visual==='main' && hasRing ? Number(entry.centerSize)/100 : 1);
   const mmPerPixel=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
   imageDrag={
@@ -12661,7 +12659,7 @@ function headerWord(value) {
 }
 function seriesTarget(entry) {
   const target=$('seriesTarget').value;
-  return target==='auto' ? (entry.face>=ringMinDiameter && entry.ringMode==='arcs' && entry.arcTop.trim() ? 'arc' : 'center') : target;
+  return target==='auto' ? (entry.ringMode==='arcs' && entry.arcTop.trim() ? 'arc' : 'center') : target;
 }
 function parseSeries(text,target) {
   const rows=[];
@@ -12706,11 +12704,9 @@ function previewSeries() {
   $('seriesPick').replaceChildren(...rows.slice(0,300).map((row,i)=>
     new Option(target==='arc' ? row.fullName : [row.title,row.subtitle].filter(Boolean).join(' · '),String(i))));
   if (rows[Number(selected)] && selected!=='') $('seriesPick').value=selected;
-  const supported=target!=='arc' || entry.face>=ringMinDiameter;
-  const valid=supported && rows.length>0 && rows.length<=300 && !errors.length;
+  const valid=rows.length>0 && rows.length<=300 && !errors.length;
   $('addSeries').disabled=!valid;
-  $('seriesStatus').textContent=!supported ? 'L’arc supérieur est disponible à partir de 58 mm.'
-    : errors.length ? `Lignes à corriger (${errors.length}) — ${errors.slice(0,12).join(', ')}.`
+  $('seriesStatus').textContent=errors.length ? `Lignes à corriger (${errors.length}) — ${errors.slice(0,12).join(', ')}.`
     : rows.length>300 ? 'La série est limitée à 300 lignes.'
     : rows.length ? `${rows.length} badge(s). Vérifiez les noms longs dans l’aperçu.` : '';
   const row=rows[Number($('seriesPick').value)];
